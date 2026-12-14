@@ -37,6 +37,14 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;m
 .op.dim{opacity:.3}
 .act{background:var(--gold);color:#1c1300;min-height:84px;font-size:32px;width:100%}
 .act.alt{background:#2d3a85;color:#fff;min-height:64px;font-size:24px}
+#fx{position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0}
+#fx b{font:800 56px/1 var(--hd);text-shadow:0 5px 0 rgba(0,0,0,.45);text-align:center}
+#fx.good{background:radial-gradient(circle,rgba(61,220,132,.55),rgba(61,220,132,0) 70%);animation:fx 1.6s ease-out}
+#fx.bad{background:radial-gradient(circle,rgba(255,90,90,.5),rgba(255,90,90,0) 70%);animation:fx 1.6s ease-out}
+@keyframes fx{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 input{font:800 40px/1 var(--hd);text-align:center;letter-spacing:.2em;text-transform:uppercase;width:100%;padding:12px;border-radius:16px;border:3px solid var(--gold);background:var(--panel);color:#fff}
 @media (orientation:landscape){.grid{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:1fr 1fr 1fr}}
 </style>
@@ -46,10 +54,11 @@ input{font:800 40px/1 var(--hd);text-align:center;letter-spacing:.2em;text-trans
  <header><h1>Rocket buzzer</h1><span id="room"><span class="dot" id="dot"></span><span id="rc"></span></span><button id="pz" aria-label="Pause">II</button></header>
  <main id="m"></main>
 </div>
+<div id="fx"><b id="fxt"></b></div>
 <script src="rt.js"></script>
 <script>
 (function(){
- var m=document.getElementById('m'),code=(location.hash||'').replace('#','').toUpperCase(),rt=null,S=null;
+ var m=document.getElementById('m'),code=(location.hash||'').replace('#','').toUpperCase(),rt=null,S=null,shownFx=-1;
  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
  function buzz(){try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
  function ask(){
@@ -77,6 +86,11 @@ input{font:800 40px/1 var(--hd);text-align:center;letter-spacing:.2em;text-trans
    h=who+'<div id="q">'+esc(s.q)+'</div><div class="grid'+(s.o.length===3?' three':'')+'">';
    s.o.forEach(function(t,i){var cls='op';if(s.ans)cls+=i===s.a?' right':i===s.pick?' wrong':' dim';h+='<button class="'+cls+'" data-i="'+i+'">'+esc(t)+'</button>'});
    m.innerHTML=h+'</div>';
+   if(s.ans&&shownFx!==s.qi){shownFx=s.qi;var good=s.pick===s.a,fx=document.getElementById('fx');
+    document.getElementById('fxt').innerHTML=good?'Yes!<br>+'+(s.gain|0)+' m':(s.pick<0?'Time\'s up!':'Oh no!');
+    fx.className='';void fx.offsetWidth;fx.className=good?'good':'bad';
+    try{navigator.vibrate&&navigator.vibrate(good?[60,50,60,50,120]:[400])}catch(e){}
+    if(!good){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}
    if(!s.ans)Array.prototype.forEach.call(m.querySelectorAll('.op'),function(b){b.onclick=function(){var i=+b.getAttribute('data-i');Array.prototype.forEach.call(m.querySelectorAll('.op'),function(x){x.disabled=true;if(x!==b)x.classList.add('dim')});send({t:'answer',i:i,qi:s.qi})}});
    return}
   if(s.ph==='stage'||s.ph==='final'){
