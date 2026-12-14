@@ -223,7 +223,7 @@ button:focus{outline:.7vmin solid var(--gold);outline-offset:.5vmin}
  <div class="r">
   <div class="cards" id="cards"></div>
   <button class="btn" id="launch">Launch!</button>
-    <div class="room"><div class="qr" id="qrBig"></div><div><p>Answer on your phones! Scan this, or go to the address below and type the room code.</p><b id="roomCode"></b><p class="st" id="roomUrl"></p><p class="st" id="rtStat">Connecting…</p></div></div>
+    <div class="room"><div class="qr" id="qrBig"></div><div><p>Answer on your phones! Scan this, or go to the address below and type the room code.</p><b id="roomCode"></b><p class="st" id="roomUrl"></p><p class="st" id="rtStat">Connecting…</p><p class="st" id="vStat">Voice: loading…</p></div></div>
 
   <div class="tip">Turn the phone sideways and mirror it to the TV. Turn silent mode off so you can hear the voice and music.</div>
  </div>
@@ -328,7 +328,9 @@ function duck(on){if(!ctx)return;const g=musicG.gain;g.cancelScheduledValues(ctx
 
 /* ---------- voice ---------- */
 const CLIPS={},BUF={};let vTok=0,vSrc=null,vTimer=null,curCb=null;
-['c','o','d','misc'].forEach(f=>fetch('voice/'+f+'.json').then(r=>r.ok?r.json():{}).then(j=>Object.assign(CLIPS,j)).catch(()=>{}));
+const VST={left:4,failed:0};let onVoice=function(){};let packsDone;const packsReady=new Promise(r=>packsDone=r);
+['c','o','d','misc'].forEach(f=>fetch('voice/'+f+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>Object.assign(CLIPS,j)).catch(()=>{VST.failed++}).then(()=>{VST.left--;if(!VST.left)packsDone();onVoice()}));
+let vEl=null;
 function b64buf(b){const s=atob(b.replace(/^data:[^,]*,/,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
 function getBuf(k){
  if(!ctx||!CLIPS[k])return Promise.resolve(null);
@@ -337,7 +339,7 @@ function getBuf(k){
 let ttsVoice=null;
 function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];ttsVoice=vs.find(v=>/^en[-_]IE/i.test(v.lang))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function stopVoice(){vTok++;curCb=null;clearTimeout(vTimer);if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}duck(false)}
+function stopVoice(){vTok++;curCb=null;if(vEl){try{vEl.onended=vEl.onerror=null;vEl.pause()}catch(e){}vEl=null}clearTimeout(vTimer);if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}duck(false)}
 function say(keys,cb){
  stopVoice();const tok=vTok;keys=[].concat(keys);curCb=cb||null;
  const done=()=>{if(tok!==vTok)return;curCb=null;duck(false);cb&&cb()};
@@ -347,12 +349,20 @@ function say(keys,cb){
   if(tok!==vTok)return;
   if(i>=keys.length)return done();
   const k=keys[i++];
-  getBuf(k).then(buf=>{
+  const go=()=>getBuf(k).then(buf=>{
    if(tok!==vTok)return;
-   if(buf){const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceG);s.onended=()=>{if(vSrc===s)vSrc=null;next()};vSrc=s;s.start();return}
+   if(buf&&ctx.state==='running'){const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceG);s.onended=()=>{if(vSrc===s)vSrc=null;next()};vSrc=s;s.start();return}
+   if(CLIPS[k])return playEl(k,tok,next);
    speakTTS(TEXT[k]||'',tok,next)});
+  if(!CLIPS[k]&&VST.left>0)Promise.race([packsReady,new Promise(r=>setTimeout(r,8000))]).then(()=>{if(tok===vTok)go()});else go();
  };
  next();
+}
+function playEl(k,tok,next){
+ let fin=false;const a=new Audio('data:audio/mpeg;base64,'+CLIPS[k].replace(/^data:[^,]*,/,''));vEl=a;
+ const ok=()=>{if(fin)return;fin=true;if(vEl===a)vEl=null;if(tok===vTok)next()};
+ const bad=()=>{if(fin)return;fin=true;if(vEl===a)vEl=null;if(tok===vTok)speakTTS(TEXT[k]||'',tok,next)};
+ a.onended=ok;a.onerror=bad;try{const p=a.play();if(p&&p.catch)p.catch(bad)}catch(e){bad()}
 }
 function speakTTS(text,tok,next){
  const ss=window.speechSynthesis;let fin=false;const go=()=>{if(fin)return;fin=true;clearTimeout(vTimer);if(tok===vTok)next()};
@@ -675,6 +685,7 @@ function confetti(){
   else if(m.t==='btn'){var el=$(m.id);if(el&&el.offsetParent!==null)el.click()}
  }
  setInterval(onState,15000);
+ onVoice=function(){var n=Object.keys(CLIPS).length;$('vStat').textContent=VST.left?('Voice: loading… '+n+' clips so far'):(VST.failed?('Voice: '+VST.failed+' of 4 voice files did not load, using the TV voice for those'):('Voice ready: '+n+' clips'))};onVoice();
  // remote control: arrow keys move focus between visible buttons; OK (Enter) presses
  function vis(){return Array.prototype.filter.call(document.querySelectorAll('button'),function(b){if(b.offsetParent===null||b.disabled)return false;var ov=document.querySelector('.ov.on');return !ov||ov.contains(b)}).sort(function(a,b){return (a.closest('header')?1:0)-(b.closest('header')?1:0)})}
  addEventListener('keydown',function(e){
