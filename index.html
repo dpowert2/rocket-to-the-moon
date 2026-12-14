@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rocket to the Moon</title>
+<script src="qrcode.js"></script>
+<script src="rt.js"></script>
+<meta name="claude:search" content="A family quiz game where three players take turns answering questions to fly a cartoon rocket up an altitude graph to the Moon. Each player gets questions at their own level with a countdown ring timer, and right answers climb higher with a team boost when everyone is right. Night-sky space theme with a starry line chart, big colourful answer buttons and a game-show voice, made for playing on a phone mirrored to a TV.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f2c;--panel:#141b45;--gold:#ffd23f;--ok:#3ddc84;--bad:#ff5a5a;--ink:#f4f6ff;--mute:#aab3e6;--hd:'Baloo 2',system-ui,sans-serif;--bd:Nunito,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:600 3.6vmin/1.35 var(--bd);font:600 clamp(14px,3.6vmin,30px)/1.35 var(--bd);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:800 1em/1.1 var(--hd);color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+h1,h2,h3{font-family:var(--hd);font-weight:800;margin:0;line-height:1.05}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:2.4vmin;gap:clamp(8px,2.4vmin,28px);padding:0 2vmin;padding:0 clamp(8px,2vmin,24px);height:13vmin;height:clamp(46px,13vmin,110px);background:#070b22;border-bottom:2px solid #1f2860;flex:none}
+.brand{display:flex;align-items:center;gap:1.4vmin;font:800 4.6vmin/1 var(--hd);font:800 clamp(16px,4.6vmin,40px)/1 var(--hd);white-space:nowrap}
+.brand svg{width:7vmin;width:clamp(26px,7vmin,60px);height:auto}
+.alt{display:flex;flex-direction:column;line-height:1}
+.alt b{font:800 8.4vmin/.9 var(--hd);font:800 clamp(24px,8.4vmin,76px)/.9 var(--hd);color:var(--gold);font-variant-numeric:tabular-nums}
+.alt b small{font-size:.5em;color:var(--ink);margin-left:.15em}
+.alt>span{font-size:2.9vmin;font-size:clamp(11px,2.9vmin,24px);color:var(--mute);white-space:nowrap}
+#tracker{display:flex;gap:1.6vmin;margin-left:auto}
+#tracker .av{width:8.6vmin;width:clamp(30px,8.6vmin,76px);opacity:.45;transition:transform .2s,opacity .2s}
+#tracker .av.now{opacity:1;transform:scale(1.12);box-shadow:0 0 0 .5vmin var(--c),0 0 2.4vmin var(--c)}
+#tracker .av.ok,#tracker .av.no{opacity:1}
+#tracker .av.ok::after,#tracker .av.no::after{content:"✓";position:absolute;right:-12%;bottom:-12%;width:46%;height:46%;border-radius:50%;background:var(--ok);color:#06240f;font:800 3vmin/1 var(--hd);font:800 clamp(10px,3vmin,26px)/1 var(--hd);display:grid;place-items:center;border:2px solid #070b22}
+#tracker .av.no::after{content:"✗";background:var(--bad);color:#2a0606}
+.ctl{display:flex;gap:1vmin}
+.ctl button{width:10.5vmin;width:clamp(40px,10.5vmin,88px);height:10.5vmin;height:clamp(40px,10.5vmin,88px);border-radius:2.4vmin;background:#1b245c;display:grid;place-items:center}
+.ctl button svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ctl button.off{background:#2a1530}.ctl button.off svg{stroke:#9a8fb0}
+.ctl .slash{display:none}.ctl .off .slash{display:inline;stroke:var(--bad)}
+main{flex:1;display:flex;min-height:0}
+#panel{flex:0 0 55%;position:relative;background:var(--panel);padding:3vmin;padding:clamp(10px,3vmin,36px);display:flex;min-height:0}
+#sky{flex:1;position:relative;min-height:0;background:#060a22}
+#g{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
+.scr{display:none;flex:1;flex-direction:column;min-height:0}
+.scr.on{display:flex}
+.av{position:relative;display:inline-block;aspect-ratio:1;border-radius:50%;background:var(--c) center/cover;flex:none;box-shadow:0 0 0 .5vmin var(--c)}
+.av i{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 1.6em/1 var(--hd);color:#fff;font-style:normal}
+.big{font:800 10vmin/1 var(--hd);font:800 clamp(28px,10vmin,96px)/1 var(--hd)}
+.btn{min-height:13vmin;min-height:clamp(48px,13vmin,110px);padding:0 1.4em;border-radius:3vmin;background:var(--gold);color:#1c1300;font-size:6.4vmin;font-size:clamp(20px,6.4vmin,58px);box-shadow:0 1.1vmin 0 rgba(0,0,0,.4)}
+.btn:active{transform:translateY(.6vmin);box-shadow:0 .5vmin 0 rgba(0,0,0,.4)}
+.btn.alt2{background:#2d3a85;color:#fff}
+/* turn */
+#turn{flex-direction:row;align-items:center;gap:5vmin;justify-content:center}
+#turn .av{width:56vmin;width:min(56vmin,40%);box-shadow:0 0 0 1.4vmin var(--c),0 0 6vmin var(--c)}
+#turn .tx{display:flex;flex-direction:column;gap:2.4vmin;align-items:flex-start}
+#turn .sub{color:var(--mute);font-size:3.8vmin;font-size:clamp(13px,3.8vmin,34px)}
+#turn .stg{color:var(--gold);font:800 4.2vmin/1.1 var(--hd);font:800 clamp(14px,4.2vmin,38px)/1.1 var(--hd)}
+/* quiz */
+.qtop{display:flex;align-items:center;gap:2.4vmin}
+.qtop .av{width:12vmin;width:clamp(40px,12vmin,104px)}
+.qtop .who{flex:1;line-height:1.1}
+.qtop .who b{font:800 6vmin/1 var(--hd);font:800 clamp(18px,6vmin,54px)/1 var(--hd);color:var(--c);display:block}
+.qtop .who span{color:var(--mute);font-size:3.2vmin;font-size:clamp(12px,3.2vmin,28px)}
+.ring{width:14vmin;width:clamp(46px,14vmin,120px);aspect-ratio:1;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bgc{stroke:#0a0f2c}
+.ring .fg{stroke:var(--ok);stroke-linecap:round;transition:stroke .2s}
+.ring.red .fg{stroke:var(--bad)}
+.ring b{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font:800 5.4vmin/1 var(--hd);font:800 clamp(18px,5.4vmin,48px)/1 var(--hd)}
+.ring.red b{color:var(--bad)}
+.ring.wait b{color:var(--mute);font-size:3.4vmin;font-size:clamp(12px,3.4vmin,30px)}
+#qtext{font:800 6.4vmin/1.15 var(--bd);font:800 clamp(18px,6.4vmin,60px)/1.15 var(--bd);margin:2.6vmin 0;flex:1;display:flex;align-items:center;text-wrap:balance}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4vmin;position:relative}
+#opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.op{position:relative;min-height:16vmin;min-height:clamp(52px,16vmin,140px);border-radius:3.4vmin;padding:1vmin 2vmin 1vmin 7.5vmin;font-size:5.6vmin;font-size:clamp(16px,5.6vmin,52px);color:#fff;text-align:left;box-shadow:0 1.3vmin 0 rgba(0,0,0,.42);transition:opacity .25s,transform .1s,background .2s;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#opts.three .op{text-align:center;padding:1vmin 1.4vmin;padding-top:6vmin;min-height:24vmin;min-height:clamp(70px,24vmin,200px)}
+.op:nth-child(1){background:#3a86ff}.op:nth-child(2){background:#fb5607}.op:nth-child(3){background:#8338ec}.op:nth-child(4){background:#0a9396}
+.op:active{transform:translateY(.7vmin);box-shadow:0 .6vmin 0 rgba(0,0,0,.42)}
+.op u{position:absolute;left:1.6vmin;top:50%;transform:translateY(-50%);width:4.6vmin;height:4.6vmin;min-width:22px;min-height:22px;border-radius:50%;background:rgba(0,0,0,.25);font:800 3vmin/1 var(--hd);font:800 clamp(12px,3vmin,26px)/1 var(--hd);display:grid;place-items:center;text-decoration:none}
+#opts.three .op u{left:50%;top:1.4vmin;transform:translateX(-50%)}
+.op.dim{opacity:.28}
+.op.right{background:var(--ok)!important;color:#05210f;text-shadow:none;box-shadow:0 0 0 .8vmin #fff,0 1.3vmin 0 rgba(0,0,0,.42)}
+.op.wrong{background:var(--bad)!important}
+#fb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:800 15vmin/1 var(--hd);font:800 clamp(34px,15vmin,140px)/1 var(--hd);pointer-events:none;opacity:0;text-shadow:0 .8vmin 0 rgba(0,0,0,.5);white-space:nowrap}
+#fb.show{animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}25%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-90%)}}
+@keyframes pop2{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.12)}25%{transform:scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40%)}}
+#boost{position:absolute;left:0;right:0;top:38%;text-align:center;font:800 11vmin/1 var(--hd);font:800 clamp(26px,11vmin,100px)/1 var(--hd);color:var(--gold);pointer-events:none;opacity:0;text-shadow:0 .8vmin 0 #7a4b00}
+#boost.show{animation:pop2 2.4s ease-out forwards}
+/* stage end */
+#stage{align-items:center;justify-content:center;text-align:center;gap:2.6vmin}
+#stage .msg{font-size:4.6vmin;font-size:clamp(15px,4.6vmin,42px);max-width:30em}
+#stage .row{display:flex;gap:3vmin;flex-wrap:wrap;justify-content:center}
+/* overlays */
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:radial-gradient(ellipse at 70% 20%,#1d2a72 0%,#0a0f2c 60%);display:none;overflow:auto;padding:max(3vmin,env(safe-area-inset-top)) max(4vmin,env(safe-area-inset-right)) max(3vmin,env(safe-area-inset-bottom)) max(4vmin,env(safe-area-inset-left))}
+.ov.on{display:flex}
+#start{gap:5vmin;align-items:center}
+#start .l{flex:1 1 48%;display:flex;flex-direction:column;gap:2vmin}
+#start .r{flex:1 1 52%;display:flex;flex-direction:column;gap:3vmin;align-items:stretch}
+#start .art{width:100%;max-height:34vmin}
+#start h1{font-size:11vmin;font-size:clamp(30px,11vmin,100px);color:var(--gold)}
+#start ul{margin:0;padding-left:1.1em;font-size:3.5vmin;font-size:clamp(13px,3.5vmin,30px)}
+#start li{margin:.25em 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.4vmin}
+.card{background:var(--panel);border-radius:3vmin;padding:2vmin;text-align:center;border-bottom:1vmin solid var(--c)}
+.card .av{width:72%;margin:1vmin auto 1.6vmin;display:block}
+.card b{font:800 5vmin/1 var(--hd);font:800 clamp(16px,5vmin,46px)/1 var(--hd);display:block}
+.card span{font-size:2.9vmin;font-size:clamp(11px,2.9vmin,26px);color:var(--mute)}
+#launch{font-size:9vmin;font-size:clamp(26px,9vmin,84px);min-height:16vmin;min-height:clamp(56px,16vmin,140px)}
+.tip{font-size:3vmin;font-size:clamp(11px,3vmin,26px);color:var(--mute);text-align:center}
+#final{flex-direction:column;align-items:center;justify-content:center;gap:3vmin;text-align:center}
+#final h1{font-size:13vmin;font-size:clamp(36px,13vmin,120px);color:var(--gold)}
+#scores{display:flex;flex-direction:column;gap:2.4vmin;width:100%;width:min(100%,130vmin)}
+.sc{display:flex;align-items:center;gap:2.4vmin}
+.sc .av{width:12vmin;width:clamp(40px,12vmin,100px)}
+.sc .nm{width:22vmin;text-align:left;font:800 5vmin/1 var(--hd);font:800 clamp(16px,5vmin,44px)/1 var(--hd)}
+.sc .bar{flex:1;height:6vmin;height:clamp(20px,6vmin,52px);background:#1b245c;border-radius:3vmin;overflow:hidden}
+.sc .bar i{display:block;height:100%;background:var(--c);border-radius:3vmin;width:0;transition:width 1.2s ease-out}
+.sc .n{width:22vmin;text-align:right;font:800 4.4vmin/1 var(--hd);font:800 clamp(14px,4.4vmin,40px)/1 var(--hd)}
+#pause{z-index:25;background:rgba(5,8,25,.88);flex-direction:column;align-items:center;justify-content:center;gap:4vmin}
+#confetti{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#toast{position:fixed;left:50%;bottom:4vmin;transform:translateX(-50%);background:#000c;padding:1.4vmin 3vmin;border-radius:2vmin;z-index:40;font-size:3.4vmin;font-size:clamp(13px,3.4vmin,28px);opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.flame{animation:fl .12s infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+@keyframes fl{from{transform:scaleY(.75) scaleX(.9)}to{transform:scaleY(1.2) scaleX(1.05)}}
+.tw{animation:tw 2.6s infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+@media (orientation:portrait){
+ main{flex-direction:column}
+ #panel{flex:0 0 58%}
+ .brand{display:none}
+ header{gap:6px}
+ .alt>span{display:none}
+ #tracker .av{width:30px}
+ .ctl button{width:40px;height:40px}
+ #start{flex-direction:column;align-items:stretch}
+ #turn{flex-direction:column;text-align:center}
+ #turn .tx{align-items:center}
+ #turn .av{width:40vmin;width:min(40vmin,60%)}
+ #opts.three{grid-template-columns:1fr}
+ #opts.three .op{padding:1vmin 2vmin 1vmin 7.5vmin;padding-top:1vmin;text-align:left;min-height:14vmin;min-height:clamp(52px,14vmin,140px)}
+ #opts.three .op u{left:1.6vmin;top:50%;transform:translateY(-50%)}
+ #opts{grid-template-columns:1fr}
+}
+@media (orientation:landscape) and (max-width:760px){.brand span{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus{outline:.7vmin solid var(--gold);outline-offset:.5vmin}
+.op:focus{outline:1vmin solid #fff;outline-offset:.4vmin}
+#bFull{display:none}
+.room{display:flex;align-items:center;gap:3vmin;background:var(--panel);border-radius:3vmin;padding:2vmin 3vmin}
+.room .qr{width:22vmin;height:22vmin;background:#fff;border-radius:1.6vmin;padding:1vmin;flex:none}
+.room .qr svg{width:100%;height:100%;display:block}
+.room b{font:800 6vmin/1 var(--hd);font:800 clamp(18px,6vmin,60px)/1 var(--hd);color:var(--gold);letter-spacing:.12em}
+.room p{margin:0;font-size:3vmin;font-size:clamp(12px,3vmin,28px)}
+.room .st{color:var(--mute);font-size:2.6vmin;font-size:clamp(11px,2.6vmin,24px)}
+#turnRoom{position:absolute;right:2vmin;bottom:2vmin;display:flex;align-items:center;gap:1.4vmin;font-size:2.4vmin;font-size:clamp(11px,2.4vmin,22px);color:var(--mute)}
+#turnRoom .qr{width:12vmin;height:12vmin;background:#fff;border-radius:1vmin;padding:.6vmin}
+#turnRoom .qr svg{width:100%;height:100%;display:block}
+#turnRoom b{color:var(--gold);font-family:var(--hd);letter-spacing:.1em}
+#start .art{max-height:20vmin}
+#start .r{gap:2.4vmin}
+.card .av{width:56%}
+#turnRoom{bottom:auto;top:2vmin}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand"><svg viewBox="-24 -26 48 60" aria-hidden="true"><path d="M0-22C9-13 10 0 8 13H-8C-10 0-9-13 0-22Z" fill="#fff"/><path d="M0-22C4-18 6-15 7-12H-7C-6-15-4-18 0-22Z" fill="#e63946"/><circle cy="-3" r="5" fill="#2ec4b6" stroke="#1b6f7a" stroke-width="2"/><path d="M-8 4-15 18-8 14ZM8 4 15 18 8 14Z" fill="#e63946"/><path d="M-5 13Q0 32 5 13Z" fill="#ffd23f"/></svg><span>Rocket to the Moon</span></div>
+ <div class="alt"><b><span id="altn">0</span><small>m</small></b><span id="stg">Stage 1 · target 350 m</span></div>
+ <div id="tracker"></div>
+ <div class="ctl">
+  <button id="bMusic" aria-label="Music on or off" title="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+  <button id="bVoice" aria-label="Voice on or off" title="Voice"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/><path class="slash" d="M3 3l18 18"/></svg></button>
+  <button id="bPause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="bFull" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+</header>
+<main>
+ <section id="panel">
+  <div id="turn" class="scr">
+   <span class="av" id="tAv"></span>
+   <div class="tx">
+    <div class="stg" id="tStage"></div>
+    <h2 class="big" id="tName"></h2>
+    <div class="sub" id="tSub"></div>
+    <button class="btn" id="ready">I'm ready!</button>
+   </div>
+  </div>
+  <div id="quiz" class="scr">
+   <div class="qtop"><span class="av" id="qAv"></span><div class="who"><b id="qName"></b><span id="qNum"></span></div>
+    <div class="ring wait" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" id="ringFg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><b id="ringN"></b></div>
+   </div>
+   <div id="qtext"></div>
+   <div id="opts"></div>
+   <div id="fb"></div>
+  </div>
+  <div id="stage" class="scr"></div>
+  <div id="boost">Team boost! +50 m</div>
+ </section>
+ <section id="sky"><svg id="g" role="img" aria-label="Altitude graph"></svg></section>
+</main>
+</div>
+
+<div id="start" class="ov on">
+ <div class="l">
+  <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+   <g fill="#fff"><circle cx="30" cy="20" r="1.6"/><circle cx="90" cy="60" r="1.2"/><circle cx="150" cy="18" r="1.8"/><circle cx="210" cy="50" r="1.2"/><circle cx="250" cy="14" r="1.5"/><circle cx="60" cy="120" r="1.3"/><circle cx="180" cy="140" r="1.1"/><circle cx="380" cy="150" r="1.4"/><circle cx="20" cy="80" r="1"/></g>
+   <circle cx="330" cy="62" r="52" fill="#ffd23f" opacity=".12"/><circle cx="330" cy="62" r="40" fill="#ece6d3"/><circle cx="316" cy="50" r="8" fill="#cfc7ad"/><circle cx="342" cy="78" r="10" fill="#cfc7ad"/><circle cx="344" cy="45" r="5" fill="#cfc7ad"/><circle cx="318" cy="80" r="4" fill="#cfc7ad"/>
+   <path d="M20 160C90 150 160 120 230 70" stroke="#ffd23f" stroke-width="4" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+   <g transform="translate(240 64) rotate(50) scale(1.5)"><path d="M0-20C8-12 9 0 7 12H-7C-9 0-8-12 0-20Z" fill="#fff"/><path d="M0-20C4-16 6-13 6.5-11H-6.5C-6-13-4-16 0-20Z" fill="#e63946"/><circle cy="-3" r="4.5" fill="#2ec4b6" stroke="#1b6f7a" stroke-width="1.6"/><path d="M-7 4-13 16-7 13ZM7 4 13 16 7 13Z" fill="#e63946"/><path class="flame" d="M-5 12Q0 30 5 12Z" fill="#ffd23f"/></g>
+  </svg>
+  <h1>Rocket to the Moon</h1>
+  <ul>
+   <li>Take turns answering. Pass the phone when it says whose turn it is.</li>
+   <li>Right answers fly the rocket higher. Faster answers fly even higher.</li>
+   <li>All three right in a round gives a <b style="color:var(--gold)">team boost</b>!</li>
+   <li>Reach each stage's target height, or the rocket runs out of fuel.</li>
+  </ul>
+ </div>
+ <div class="r">
+  <div class="cards" id="cards"></div>
+  <button class="btn" id="launch">Launch!</button>
+    <div class="room"><div class="qr" id="qrBig"></div><div><p>Answer on your phones! Scan this, or go to the address below and type the room code.</p><b id="roomCode"></b><p class="st" id="roomUrl"></p><p class="st" id="rtStat">Connecting…</p></div></div>
+
+  <div class="tip">Turn the phone sideways and mirror it to the TV. Turn silent mode off so you can hear the voice and music.</div>
+ </div>
+</div>
+
+<div id="final" class="ov">
+ <h1>Moon landing!</h1>
+ <div class="big" id="finAlt" style="font-size:clamp(18px,6vmin,56px)"></div>
+ <div id="scores"></div>
+ <button class="btn" id="again">Play again</button>
+</div>
+
+<div id="pause" class="ov">
+ <h2 class="big">Paused</h2>
+ <button class="btn" id="resume">Carry on</button>
+</div>
+<canvas id="confetti"></canvas>
+<div id="toast"></div>
+
+<script>
+{
+const QS={"c": [{"id": "c01", "q": "How many legs does a spider have?", "o": ["10", "6", "8"], "a": 2, "s": "How many legs does a spider have? Is it 10, 6, or 8?", "sa": "It was 8."}, {"id": "c02", "q": "Which animal hops and has a pouch?", "o": ["Snake", "Kangaroo", "Horse"], "a": 1, "s": "Which animal hops and has a pouch? Is it Snake, Kangaroo, or Horse?", "sa": "It was Kangaroo."}, {"id": "c03", "q": "What colour do you get when you mix blue and yellow?", "o": ["Purple", "Orange", "Green"], "a": 2, "s": "What colour do you get when you mix blue and yellow? Is it Purple, Orange, or Green?", "sa": "It was Green."}, {"id": "c04", "q": "How many months are in a year?", "o": ["10", "14", "12"], "a": 2, "s": "How many months are in a year? Is it 10, 14, or 12?", "sa": "It was 12."}, {"id": "c05", "q": "What do we call a baby frog?", "o": ["A chick", "A tadpole", "A cub"], "a": 1, "s": "What do we call a baby frog? Is it A chick, A tadpole, or A cub?", "sa": "It was A tadpole."}, {"id": "c06", "q": "Which planet is closest to the Sun?", "o": ["Mars", "Mercury", "Saturn"], "a": 1, "s": "Which planet is closest to the Sun? Is it Mars, Mercury, or Saturn?", "sa": "It was Mercury."}, {"id": "c07", "q": "What is the opposite of early?", "o": ["Slow", "Small", "Late"], "a": 2, "s": "What is the opposite of early? Is it Slow, Small, or Late?", "sa": "It was Late."}, {"id": "c08", "q": "How many sides does a hexagon have?", "o": ["5", "6", "8"], "a": 1, "s": "How many sides does a hexagon have? Is it 5, 6, or 8?", "sa": "It was 6."}, {"id": "c09", "q": "Which animal is the biggest on Earth?", "o": ["The blue whale", "The elephant", "The giraffe"], "a": 0, "s": "Which animal is the biggest on Earth? Is it The blue whale, The elephant, or The giraffe?", "sa": "It was The blue whale."}, {"id": "c10", "q": "What do bees collect from flowers?", "o": ["Leaves", "Water", "Nectar"], "a": 2, "s": "What do bees collect from flowers? Is it Leaves, Water, or Nectar?", "sa": "It was Nectar."}, {"id": "c11", "q": "Which season comes after summer?", "o": ["Spring", "Winter", "Autumn"], "a": 2, "s": "Which season comes after summer? Is it Spring, Winter, or Autumn?", "sa": "It was Autumn."}, {"id": "c12", "q": "What do caterpillars turn into?", "o": ["Bees", "Birds", "Butterflies"], "a": 2, "s": "What do caterpillars turn into? Is it Bees, Birds, or Butterflies?", "sa": "It was Butterflies."}, {"id": "c13", "q": "How many minutes are in an hour?", "o": ["30", "60", "100"], "a": 1, "s": "How many minutes are in an hour? Is it 30, 60, or 100?", "sa": "It was 60."}, {"id": "c14", "q": "What is the capital city of Ireland?", "o": ["Cork", "Galway", "Dublin"], "a": 2, "s": "What is the capital city of Ireland? Is it Cork, Galway, or Dublin?", "sa": "It was Dublin."}, {"id": "c15", "q": "Which shape has no corners?", "o": ["A square", "A circle", "A triangle"], "a": 1, "s": "Which shape has no corners? Is it A square, A circle, or A triangle?", "sa": "It was A circle."}, {"id": "c16", "q": "When water boils, what does it turn into?", "o": ["Steam", "Sand", "Ice"], "a": 0, "s": "When water boils, what does it turn into? Is it Steam, Sand, or Ice?", "sa": "It was Steam."}, {"id": "c17", "q": "Which planet is called the Red Planet?", "o": ["Jupiter", "Mars", "Earth"], "a": 1, "s": "Which planet is called the Red Planet? Is it Jupiter, Mars, or Earth?", "sa": "It was Mars."}, {"id": "c18", "q": "How many legs does an insect have?", "o": ["8", "4", "6"], "a": 2, "s": "How many legs does an insect have? Is it 8, 4, or 6?", "sa": "It was 6."}, {"id": "c19", "q": "What is a baby sheep called?", "o": ["A piglet", "A foal", "A lamb"], "a": 2, "s": "What is a baby sheep called? Is it A piglet, A foal, or A lamb?", "sa": "It was A lamb."}, {"id": "c20", "q": "What do we call a group of fish swimming together?", "o": ["A flock", "A school", "A herd"], "a": 1, "s": "What do we call a group of fish swimming together? Is it A flock, A school, or A herd?", "sa": "It was A school."}, {"id": "c21", "q": "Which letter comes after M in the alphabet?", "o": ["N", "L", "O"], "a": 0, "s": "Which letter comes after M in the alphabet? Is it N, L, or O?", "sa": "It was N."}, {"id": "c22", "q": "Which animal is black and white and eats bamboo?", "o": ["Tiger", "Panda", "Fox"], "a": 1, "s": "Which animal is black and white and eats bamboo? Is it Tiger, Panda, or Fox?", "sa": "It was Panda."}, {"id": "c23", "q": "What do we call an animal that only eats plants?", "o": ["A carnivore", "A dinosaur", "A herbivore"], "a": 2, "s": "What do we call an animal that only eats plants? Is it A carnivore, A dinosaur, or A herbivore?", "sa": "It was A herbivore."}, {"id": "c24", "q": "What colour do you get when you mix red and yellow?", "o": ["Orange", "Green", "Purple"], "a": 0, "s": "What colour do you get when you mix red and yellow? Is it Orange, Green, or Purple?", "sa": "It was Orange."}, {"id": "c25", "q": "How many wheels does a tricycle have?", "o": ["2", "3", "4"], "a": 1, "s": "How many wheels does a tricycle have? Is it 2, 3, or 4?", "sa": "It was 3."}, {"id": "c26", "q": "Which day comes after Thursday?", "o": ["Friday", "Wednesday", "Sunday"], "a": 0, "s": "Which day comes after Thursday? Is it Friday, Wednesday, or Sunday?", "sa": "It was Friday."}, {"id": "c27", "q": "What do we call a person who flies into space?", "o": ["A pilot", "An astronaut", "A diver"], "a": 1, "s": "What do we call a person who flies into space? Is it A pilot, An astronaut, or A diver?", "sa": "It was An astronaut."}, {"id": "c28", "q": "Which bird hoots at night?", "o": ["An owl", "A duck", "A robin"], "a": 0, "s": "Which bird hoots at night? Is it An owl, A duck, or A robin?", "sa": "It was An owl."}, {"id": "c29", "q": "What colours are on the Irish flag?", "o": ["Red, white and blue", "Green, white and orange", "Black, red and yellow"], "a": 1, "s": "What colours are on the Irish flag? Is it Red, white and blue, Green, white and orange, or Black, red and yellow?", "sa": "It was Green, white and orange."}, {"id": "c30", "q": "What is the Irish word for goodbye?", "o": ["Dia duit", "Slán", "Go raibh maith agat"], "a": 1, "s": "What is the Irish word for goodbye? Is it Dee-ah gwitch, Slawn, or Guh rev mah ah-gut?", "sa": "It was Slawn."}, {"id": "c31", "q": "How many legs does an octopus have?", "o": ["8", "6", "10"], "a": 0, "s": "How many legs does an octopus have? Is it 8, 6, or 10?", "sa": "It was 8."}, {"id": "c32", "q": "Which part of a plant grows under the ground?", "o": ["The leaves", "The petals", "The roots"], "a": 2, "s": "Which part of a plant grows under the ground? Is it The leaves, The petals, or The roots?", "sa": "It was The roots."}, {"id": "c33", "q": "What do plants need to grow?", "o": ["Crisps and juice", "Water and sunshine", "Toys and games"], "a": 1, "s": "What do plants need to grow? Is it Crisps and juice, Water and sunshine, or Toys and games?", "sa": "It was Water and sunshine."}, {"id": "c34", "q": "Which animal has black and white stripes?", "o": ["Giraffe", "Elephant", "Zebra"], "a": 2, "s": "Which animal has black and white stripes? Is it Giraffe, Elephant, or Zebra?", "sa": "It was Zebra."}, {"id": "c35", "q": "Which is the hottest season?", "o": ["Summer", "Winter", "Autumn"], "a": 0, "s": "Which is the hottest season? Is it Summer, Winter, or Autumn?", "sa": "It was Summer."}, {"id": "c36", "q": "Which month comes after March?", "o": ["April", "February", "May"], "a": 0, "s": "Which month comes after March? Is it April, February, or May?", "sa": "It was April."}, {"id": "c37", "q": "Which reindeer has a shiny red nose?", "o": ["Rudolph", "Dasher", "Comet"], "a": 0, "s": "Which reindeer has a shiny red nose? Is it Rudolph, Dasher, or Comet?", "sa": "It was Rudolph."}, {"id": "c38", "q": "Who helps Santa make the toys?", "o": ["Pirates", "Elves", "Fairies"], "a": 1, "s": "Who helps Santa make the toys? Is it Pirates, Elves, or Fairies?", "sa": "It was Elves."}, {"id": "c39", "q": "What date is Christmas Day?", "o": ["17 March", "25 December", "1 January"], "a": 1, "s": "What date is Christmas Day? Is it 17 March, 25 December, or 1 January?", "sa": "It was 25 December."}, {"id": "c40", "q": "What is a snowman's nose usually made from?", "o": ["A banana", "A carrot", "A sausage"], "a": 1, "s": "What is a snowman's nose usually made from? Is it A banana, A carrot, or A sausage?", "sa": "It was A carrot."}, {"id": "c41", "q": "What date is St Patrick's Day?", "o": ["17 March", "1 May", "25 December"], "a": 0, "s": "What date is St Patrick's Day? Is it 17 March, 1 May, or 25 December?", "sa": "It was 17 March."}, {"id": "c42", "q": "What do we call the big yellow star in our sky?", "o": ["The Sun", "A comet", "The Moon"], "a": 0, "s": "What do we call the big yellow star in our sky? Is it The Sun, A comet, or The Moon?", "sa": "It was The Sun."}, {"id": "c43", "q": "What is 7 + 8?", "o": ["15", "16", "14"], "a": 0, "s": "What is 7 plus 8? Is it 15, 16, or 14?", "sa": "It was 15."}, {"id": "c44", "q": "What is 9 + 5?", "o": ["13", "14", "15"], "a": 1, "s": "What is 9 plus 5? Is it 13, 14, or 15?", "sa": "It was 14."}, {"id": "c45", "q": "What is 6 + 7?", "o": ["14", "13", "12"], "a": 1, "s": "What is 6 plus 7? Is it 14, 13, or 12?", "sa": "It was 13."}, {"id": "c46", "q": "What is 8 + 9?", "o": ["17", "18", "16"], "a": 0, "s": "What is 8 plus 9? Is it 17, 18, or 16?", "sa": "It was 17."}, {"id": "c47", "q": "What is 12 + 7?", "o": ["18", "17", "19"], "a": 2, "s": "What is 12 plus 7? Is it 18, 17, or 19?", "sa": "It was 19."}, {"id": "c48", "q": "What is 11 + 9?", "o": ["20", "18", "19"], "a": 0, "s": "What is 11 plus 9? Is it 20, 18, or 19?", "sa": "It was 20."}, {"id": "c49", "q": "What is 15 − 6?", "o": ["9", "8", "11"], "a": 0, "s": "What is 15 take away 6? Is it 9, 8, or 11?", "sa": "It was 9."}, {"id": "c50", "q": "What is 13 − 5?", "o": ["7", "9", "8"], "a": 2, "s": "What is 13 take away 5? Is it 7, 9, or 8?", "sa": "It was 8."}, {"id": "c51", "q": "What is 17 − 9?", "o": ["8", "7", "9"], "a": 0, "s": "What is 17 take away 9? Is it 8, 7, or 9?", "sa": "It was 8."}, {"id": "c52", "q": "What is 20 − 7?", "o": ["13", "14", "12"], "a": 0, "s": "What is 20 take away 7? Is it 13, 14, or 12?", "sa": "It was 13."}, {"id": "c53", "q": "What is 16 − 8?", "o": ["8", "6", "9"], "a": 0, "s": "What is 16 take away 8? Is it 8, 6, or 9?", "sa": "It was 8."}, {"id": "c54", "q": "What is 14 − 7?", "o": ["7", "6", "8"], "a": 0, "s": "What is 14 take away 7? Is it 7, 6, or 8?", "sa": "It was 7."}, {"id": "c55", "q": "What is double 8?", "o": ["16", "18", "14"], "a": 0, "s": "What is double 8? Is it 16, 18, or 14?", "sa": "It was 16."}, {"id": "c56", "q": "What is half of 18?", "o": ["9", "8", "6"], "a": 0, "s": "What is half of 18? Is it 9, 8, or 6?", "sa": "It was 9."}, {"id": "c57", "q": "What is 5 + 5 + 6?", "o": ["17", "16", "15"], "a": 1, "s": "What is 5 plus 5 plus 6? Is it 17, 16, or 15?", "sa": "It was 16."}], "o": [{"id": "o01", "q": "What is the longest river in Ireland?", "o": ["The Shannon", "The Lee", "The Liffey", "The Boyne"], "a": 0, "s": "What is the longest river in Ireland? Is it The Shannon, The Lee, The Liffey, or The Boyne?", "sa": "It was The Shannon."}, {"id": "o02", "q": "How many hearts does an octopus have?", "o": ["1", "2", "3", "8"], "a": 2, "s": "How many hearts does an octopus have? Is it 1, 2, 3, or 8?", "sa": "It was 3."}, {"id": "o03", "q": "What is the Irish for thank you?", "o": ["Oíche mhaith", "Slán", "Go raibh maith agat", "Dia duit"], "a": 2, "s": "What is the Irish for thank you? Is it Ee-ha wah, Slawn, Guh rev mah ah-gut, or Dee-ah gwitch?", "sa": "It was Guh rev mah ah-gut."}, {"id": "o04", "q": "What is the Irish for hello?", "o": ["Go raibh maith agat", "Dia duit", "Oíche mhaith", "Slán"], "a": 1, "s": "What is the Irish for hello? Is it Guh rev mah ah-gut, Dee-ah gwitch, Ee-ha wah, or Slawn?", "sa": "It was Dee-ah gwitch."}, {"id": "o05", "q": "Which planet is known as the Red Planet?", "o": ["Saturn", "Mars", "Jupiter", "Venus"], "a": 1, "s": "Which planet is known as the Red Planet? Is it Saturn, Mars, Jupiter, or Venus?", "sa": "It was Mars."}, {"id": "o06", "q": "How many continents are there?", "o": ["5", "6", "7", "9"], "a": 2, "s": "How many continents are there? Is it 5, 6, 7, or 9?", "sa": "It was 7."}, {"id": "o07", "q": "What is the largest ocean on Earth?", "o": ["The Indian", "The Arctic", "The Pacific", "The Atlantic"], "a": 2, "s": "What is the largest ocean on Earth? Is it The Indian, The Arctic, The Pacific, or The Atlantic?", "sa": "It was The Pacific."}, {"id": "o08", "q": "What is the fastest land animal?", "o": ["Cheetah", "Horse", "Lion", "Greyhound"], "a": 0, "s": "What is the fastest land animal? Is it Cheetah, Horse, Lion, or Greyhound?", "sa": "It was Cheetah."}, {"id": "o09", "q": "How many counties are there on the island of Ireland?", "o": ["40", "26", "32", "30"], "a": 2, "s": "How many counties are there on the island of Ireland? Is it 40, 26, 32, or 30?", "sa": "It was 32."}, {"id": "o10", "q": "What is the capital of France?", "o": ["Rome", "Lyon", "Madrid", "Paris"], "a": 3, "s": "What is the capital of France? Is it Rome, Lyon, Madrid, or Paris?", "sa": "It was Paris."}, {"id": "o11", "q": "Who wrote Charlie and the Chocolate Factory?", "o": ["J.K. Rowling", "Jeff Kinney", "David Walliams", "Roald Dahl"], "a": 3, "s": "Who wrote Charlie and the Chocolate Factory? Is it J. K. Rowling, Jeff Kinney, David Walliams, or Roald Dahl?", "sa": "It was Roald Dahl."}, {"id": "o12", "q": "How many sides does a hexagon have?", "o": ["7", "5", "8", "6"], "a": 3, "s": "How many sides does a hexagon have? Is it 7, 5, 8, or 6?", "sa": "It was 6."}, {"id": "o13", "q": "Which of these birds cannot fly?", "o": ["Robin", "Eagle", "Seagull", "Penguin"], "a": 3, "s": "Which of these birds cannot fly? Is it Robin, Eagle, Seagull, or Penguin?", "sa": "It was Penguin."}, {"id": "o14", "q": "What do we call an animal that eats only plants?", "o": ["A herbivore", "A carnivore", "A predator", "An omnivore"], "a": 0, "s": "What do we call an animal that eats only plants? Is it A herbivore, A carnivore, A predator, or An omnivore?", "sa": "It was A herbivore."}, {"id": "o15", "q": "What is the tallest animal in the world?", "o": ["Camel", "Ostrich", "Giraffe", "Elephant"], "a": 2, "s": "What is the tallest animal in the world? Is it Camel, Ostrich, Giraffe, or Elephant?", "sa": "It was Giraffe."}, {"id": "o16", "q": "Which country is shaped like a boot?", "o": ["Italy", "Greece", "Spain", "France"], "a": 0, "s": "Which country is shaped like a boot? Is it Italy, Greece, Spain, or France?", "sa": "It was Italy."}, {"id": "o17", "q": "How many legs does an insect have?", "o": ["8", "4", "6", "10"], "a": 2, "s": "How many legs does an insect have? Is it 8, 4, 6, or 10?", "sa": "It was 6."}, {"id": "o18", "q": "Which river flows through Dublin?", "o": ["The Liffey", "The Shannon", "The Lee", "The Corrib"], "a": 0, "s": "Which river flows through Dublin? Is it The Liffey, The Shannon, The Lee, or The Corrib?", "sa": "It was The Liffey."}, {"id": "o19", "q": "Who was the first person to walk on the Moon?", "o": ["Tim Peake", "Neil Armstrong", "Yuri Gagarin", "Buzz Aldrin"], "a": 1, "s": "Who was the first person to walk on the Moon? Is it Tim Peake, Neil Armstrong, Yuri Gagarin, or Buzz Aldrin?", "sa": "It was Neil Armstrong."}, {"id": "o20", "q": "What is the biggest animal on Earth?", "o": ["The elephant", "The giraffe", "The great white shark", "The blue whale"], "a": 3, "s": "What is the biggest animal on Earth? Is it The elephant, The giraffe, The great white shark, or The blue whale?", "sa": "It was The blue whale."}, {"id": "o21", "q": "In which sport do you use a hurley and a sliotar?", "o": ["Hockey", "Hurling", "Gaelic football", "Rugby"], "a": 1, "s": "In which sport do you use a hurley and a shlit-ter? Is it Hockey, Hurling, Gaelic football, or Rugby?", "sa": "It was Hurling."}, {"id": "o22", "q": "Which planet has the biggest, brightest rings?", "o": ["Mars", "Saturn", "Venus", "Mercury"], "a": 1, "s": "Which planet has the biggest, brightest rings? Is it Mars, Saturn, Venus, or Mercury?", "sa": "It was Saturn."}, {"id": "o23", "q": "How many years are in a century?", "o": ["10", "1,000", "100", "50"], "a": 2, "s": "How many years are in a century? Is it 10, 1,000, 100, or 50?", "sa": "It was 100."}, {"id": "o24", "q": "Which organ pumps blood around your body?", "o": ["The stomach", "The brain", "The heart", "The lungs"], "a": 2, "s": "Which organ pumps blood around your body? Is it The stomach, The brain, The heart, or The lungs?", "sa": "It was The heart."}, {"id": "o25", "q": "How many days are in a leap year?", "o": ["367", "365", "366", "364"], "a": 2, "s": "How many days are in a leap year? Is it 367, 365, 366, or 364?", "sa": "It was 366."}, {"id": "o26", "q": "What force pulls things down to the ground?", "o": ["Friction", "Gravity", "Magnetism", "Electricity"], "a": 1, "s": "What force pulls things down to the ground? Is it Friction, Gravity, Magnetism, or Electricity?", "sa": "It was Gravity."}, {"id": "o27", "q": "What do tadpoles grow into?", "o": ["Frogs", "Lizards", "Snakes", "Fish"], "a": 0, "s": "What do tadpoles grow into? Is it Frogs, Lizards, Snakes, or Fish?", "sa": "It was Frogs."}, {"id": "o28", "q": "Which ship sank in 1912 after hitting an iceberg?", "o": ["The Lusitania", "The Mary Rose", "The Titanic", "The Mayflower"], "a": 2, "s": "Which ship sank in 1912 after hitting an iceberg? Is it The Lusitania, The Mary Rose, The Titanic, or The Mayflower?", "sa": "It was The Titanic."}, {"id": "o29", "q": "What is the largest country in the world?", "o": ["Australia", "Canada", "China", "Russia"], "a": 3, "s": "What is the largest country in the world? Is it Australia, Canada, China, or Russia?", "sa": "It was Russia."}, {"id": "o30", "q": "Which instrument has black and white keys?", "o": ["Piano", "Guitar", "Trumpet", "Violin"], "a": 0, "s": "Which instrument has black and white keys? Is it Piano, Guitar, Trumpet, or Violin?", "sa": "It was Piano."}, {"id": "o31", "q": "Which is the smallest planet in our solar system?", "o": ["Earth", "Mercury", "Mars", "Venus"], "a": 1, "s": "Which is the smallest planet in our solar system? Is it Earth, Mercury, Mars, or Venus?", "sa": "It was Mercury."}, {"id": "o32", "q": "Carrauntoohil, Ireland's highest mountain, is in which county?", "o": ["Cork", "Galway", "Mayo", "Kerry"], "a": 3, "s": "Carran-too-hill, Ireland's highest mountain, is in which county? Is it Cork, Galway, Mayo, or Kerry?", "sa": "It was Kerry."}, {"id": "o33", "q": "What is a baby kangaroo called?", "o": ["A foal", "A cub", "A joey", "A kid"], "a": 2, "s": "What is a baby kangaroo called? Is it A foal, A cub, A joey, or A kid?", "sa": "It was A joey."}, {"id": "o34", "q": "Which gas do we breathe in to stay alive?", "o": ["Steam", "Carbon dioxide", "Oxygen", "Helium"], "a": 2, "s": "Which gas do we breathe in to stay alive? Is it Steam, Carbon dioxide, Oxygen, or Helium?", "sa": "It was Oxygen."}, {"id": "o35", "q": "How many players does a Gaelic football team have on the pitch?", "o": ["15", "11", "13", "9"], "a": 0, "s": "How many players does a Gaelic football team have on the pitch? Is it 15, 11, 13, or 9?", "sa": "It was 15."}, {"id": "o36", "q": "Which bone protects your brain?", "o": ["The pelvis", "The spine", "The ribs", "The skull"], "a": 3, "s": "Which bone protects your brain? Is it The pelvis, The spine, The ribs, or The skull?", "sa": "It was The skull."}, {"id": "o37", "q": "What do we call little balls of ice that fall from the sky?", "o": ["Fog", "Hail", "Dew", "Mist"], "a": 1, "s": "What do we call little balls of ice that fall from the sky? Is it Fog, Hail, Dew, or Mist?", "sa": "It was Hail."}, {"id": "o38", "q": "What is the Irish for Happy Christmas?", "o": ["Dia duit", "Nollaig Shona", "Lá breithe sona", "Slán abhaile"], "a": 1, "s": "What is the Irish for Happy Christmas? Is it Dee-ah gwitch, Null-ig Hunna, Law breh-ha sunna, or Slawn ah-wall-yeh?", "sa": "It was Null-ig Hunna."}, {"id": "o39", "q": "What do we call the 26th of December in Ireland?", "o": ["New Year's Eve", "Halloween", "Little Christmas", "St Stephen's Day"], "a": 3, "s": "What do we call the 26th of December in Ireland? Is it New Year's Eve, Halloween, Little Christmas, or St Stephen's Day?", "sa": "It was St Stephen's Day."}, {"id": "o40", "q": "On the first day of Christmas, what did my true love give to me?", "o": ["Five gold rings", "A partridge in a pear tree", "Three French hens", "Two turtle doves"], "a": 1, "s": "On the first day of Christmas, what did my true love give to me? Is it Five gold rings, A partridge in a pear tree, Three French hens, or Two turtle doves?", "sa": "It was A partridge in a pear tree."}, {"id": "o41", "q": "Which Christmas story has Ebenezer Scrooge in it?", "o": ["Elf", "A Christmas Carol", "The Snowman", "The Grinch"], "a": 1, "s": "Which Christmas story has Ebenezer Scrooge in it? Is it Elf, A Christmas Carol, The Snowman, or The Grinch?", "sa": "It was A Christmas Carol."}, {"id": "o42", "q": "What is the capital of the United Kingdom?", "o": ["Manchester", "London", "Birmingham", "Liverpool"], "a": 1, "s": "What is the capital of the United Kingdom? Is it Manchester, London, Birmingham, or Liverpool?", "sa": "It was London."}, {"id": "o43", "q": "What is 7 × 8?", "o": ["56", "54", "58", "64"], "a": 0, "s": "What is 7 times 8? Is it 56, 54, 58, or 64?", "sa": "It was 56."}, {"id": "o44", "q": "What is 6 × 9?", "o": ["54", "56", "63", "45"], "a": 0, "s": "What is 6 times 9? Is it 54, 56, 63, or 45?", "sa": "It was 54."}, {"id": "o45", "q": "What is 12 × 4?", "o": ["36", "48", "44", "52"], "a": 1, "s": "What is 12 times 4? Is it 36, 48, 44, or 52?", "sa": "It was 48."}, {"id": "o46", "q": "What is 9 × 9?", "o": ["72", "89", "99", "81"], "a": 3, "s": "What is 9 times 9? Is it 72, 89, 99, or 81?", "sa": "It was 81."}, {"id": "o47", "q": "What is 6 × 7?", "o": ["42", "36", "49", "48"], "a": 0, "s": "What is 6 times 7? Is it 42, 36, 49, or 48?", "sa": "It was 42."}, {"id": "o48", "q": "What is 8 × 8?", "o": ["56", "66", "72", "64"], "a": 3, "s": "What is 8 times 8? Is it 56, 66, 72, or 64?", "sa": "It was 64."}, {"id": "o49", "q": "What is 11 × 6?", "o": ["66", "61", "67", "76"], "a": 0, "s": "What is 11 times 6? Is it 66, 61, 67, or 76?", "sa": "It was 66."}, {"id": "o50", "q": "What is 4 × 9?", "o": ["32", "39", "36", "45"], "a": 2, "s": "What is 4 times 9? Is it 32, 39, 36, or 45?", "sa": "It was 36."}, {"id": "o51", "q": "What is 37 + 45?", "o": ["81", "72", "82", "92"], "a": 2, "s": "What is 37 plus 45? Is it 81, 72, 82, or 92?", "sa": "It was 82."}, {"id": "o52", "q": "What is 58 + 26?", "o": ["74", "94", "82", "84"], "a": 3, "s": "What is 58 plus 26? Is it 74, 94, 82, or 84?", "sa": "It was 84."}, {"id": "o53", "q": "What is 64 + 29?", "o": ["83", "91", "95", "93"], "a": 3, "s": "What is 64 plus 29? Is it 83, 91, 95, or 93?", "sa": "It was 93."}, {"id": "o54", "q": "What is 46 + 46?", "o": ["86", "82", "96", "92"], "a": 3, "s": "What is 46 plus 46? Is it 86, 82, 96, or 92?", "sa": "It was 92."}, {"id": "o55", "q": "What is 27 + 35?", "o": ["61", "72", "62", "52"], "a": 2, "s": "What is 27 plus 35? Is it 61, 72, 62, or 52?", "sa": "It was 62."}, {"id": "o56", "q": "What is 19 + 54?", "o": ["72", "63", "83", "73"], "a": 3, "s": "What is 19 plus 54? Is it 72, 63, 83, or 73?", "sa": "It was 73."}, {"id": "o57", "q": "What is 68 + 17?", "o": ["84", "75", "95", "85"], "a": 3, "s": "What is 68 plus 17? Is it 84, 75, 95, or 85?", "sa": "It was 85."}], "d": [{"id": "d01", "q": "In which year did Ireland join the EEC?", "o": ["1973", "1957", "1981", "1986"], "a": 0, "s": "In which year did Ireland join the EEC? Is it 1973, 1957, 1981, or 1986?", "sa": "It was 1973."}, {"id": "d02", "q": "Which trophy goes to the All-Ireland hurling champions?", "o": ["The Sam Maguire Cup", "The Brendan Martin Cup", "The O'Duffy Cup", "The Liam MacCarthy Cup"], "a": 3, "s": "Which trophy goes to the All-Ireland hurling champions? Is it The Sam Maguire Cup, The Brendan Martin Cup, The O'Duffy Cup, or The Liam MacCarthy Cup?", "sa": "It was The Liam MacCarthy Cup."}, {"id": "d03", "q": "Which river flows through Kilkenny city?", "o": ["The Nore", "The Barrow", "The Slaney", "The Suir"], "a": 0, "s": "Which river flows through Kilkenny city? Is it The Nore, The Barrow, The Slaney, or The Suir?", "sa": "It was The Nore."}, {"id": "d04", "q": "What is the chemical symbol for gold?", "o": ["Ag", "Gd", "Au", "Go"], "a": 2, "s": "What is the chemical symbol for gold? Is it Ag, Gd, Au, or Go?", "sa": "It was Au."}, {"id": "d05", "q": "In which year did the Berlin Wall fall?", "o": ["1985", "1991", "1987", "1989"], "a": 3, "s": "In which year did the Berlin Wall fall? Is it 1985, 1991, 1987, or 1989?", "sa": "It was 1989."}, {"id": "d06", "q": "What is the capital of Australia?", "o": ["Sydney", "Melbourne", "Canberra", "Perth"], "a": 2, "s": "What is the capital of Australia? Is it Sydney, Melbourne, Canberra, or Perth?", "sa": "It was Canberra."}, {"id": "d07", "q": "Which element has atomic number 1?", "o": ["Oxygen", "Hydrogen", "Carbon", "Helium"], "a": 1, "s": "Which element has atomic number 1? Is it Oxygen, Hydrogen, Carbon, or Helium?", "sa": "It was Hydrogen."}, {"id": "d08", "q": "Who painted the ceiling of the Sistine Chapel?", "o": ["Leonardo da Vinci", "Michelangelo", "Raphael", "Botticelli"], "a": 1, "s": "Who painted the ceiling of the Sistine Chapel? Is it Leonardo da Vinci, Michelangelo, Raphael, or Botticelli?", "sa": "It was Michelangelo."}, {"id": "d09", "q": "What is the smallest country in the world by area?", "o": ["San Marino", "Vatican City", "Liechtenstein", "Monaco"], "a": 1, "s": "What is the smallest country in the world by area? Is it San Marino, Vatican City, Liechtenstein, or Monaco?", "sa": "It was Vatican City."}, {"id": "d10", "q": "How many bones are in the adult human body?", "o": ["230", "212", "186", "206"], "a": 3, "s": "How many bones are in the adult human body? Is it 230, 212, 186, or 206?", "sa": "It was 206."}, {"id": "d11", "q": "What is the longest bone in the human body?", "o": ["The femur", "The humerus", "The fibula", "The tibia"], "a": 0, "s": "What is the longest bone in the human body? Is it The femur, The humerus, The fibula, or The tibia?", "sa": "It was The femur."}, {"id": "d12", "q": "Who wrote Ulysses?", "o": ["Oscar Wilde", "W. B. Yeats", "Samuel Beckett", "James Joyce"], "a": 3, "s": "Who wrote Ulysses? Is it Oscar Wilde, W. B. Yeats, Samuel Beckett, or James Joyce?", "sa": "It was James Joyce."}, {"id": "d13", "q": "Which gas makes up most of Earth's atmosphere?", "o": ["Nitrogen", "Oxygen", "Argon", "Carbon dioxide"], "a": 0, "s": "Which gas makes up most of Earth's atmosphere? Is it Nitrogen, Oxygen, Argon, or Carbon dioxide?", "sa": "It was Nitrogen."}, {"id": "d14", "q": "What is the capital of Canada?", "o": ["Toronto", "Vancouver", "Montreal", "Ottawa"], "a": 3, "s": "What is the capital of Canada? Is it Toronto, Vancouver, Montreal, or Ottawa?", "sa": "It was Ottawa."}, {"id": "d15", "q": "In which year did Apollo 11 land on the Moon?", "o": ["1967", "1971", "1972", "1969"], "a": 3, "s": "In which year did Apollo 11 land on the Moon? Is it 1967, 1971, 1972, or 1969?", "sa": "It was 1969."}, {"id": "d16", "q": "What is the currency of Japan?", "o": ["The baht", "The yen", "The yuan", "The won"], "a": 1, "s": "What is the currency of Japan? Is it The baht, The yen, The yuan, or The won?", "sa": "It was The yen."}, {"id": "d17", "q": "Who composed the Moonlight Sonata?", "o": ["Bach", "Chopin", "Beethoven", "Mozart"], "a": 2, "s": "Who composed the Moonlight Sonata? Is it Bach, Chopin, Beethoven, or Mozart?", "sa": "It was Beethoven."}, {"id": "d18", "q": "Who was the first woman to win a Nobel Prize?", "o": ["Dorothy Hodgkin", "Marie Curie", "Rosalind Franklin", "Ada Lovelace"], "a": 1, "s": "Who was the first woman to win a Nobel Prize? Is it Dorothy Hodgkin, Marie Curie, Rosalind Franklin, or Ada Lovelace?", "sa": "It was Marie Curie."}, {"id": "d19", "q": "Roughly how long does sunlight take to reach Earth?", "o": ["About 80 minutes", "About 8 hours", "About 8 seconds", "About 8 minutes"], "a": 3, "s": "Roughly how long does sunlight take to reach Earth? Is it About 80 minutes, About 8 hours, About 8 seconds, or About 8 minutes?", "sa": "It was About 8 minutes."}, {"id": "d20", "q": "Which is the largest county in Ireland by area?", "o": ["Cork", "Mayo", "Kerry", "Galway"], "a": 0, "s": "Which is the largest county in Ireland by area? Is it Cork, Mayo, Kerry, or Galway?", "sa": "It was Cork."}, {"id": "d21", "q": "Which planet spins on its side?", "o": ["Neptune", "Venus", "Uranus", "Saturn"], "a": 2, "s": "Which planet spins on its side? Is it Neptune, Venus, Uranus, or Saturn?", "sa": "It was Uranus."}, {"id": "d22", "q": "Who wrote Dracula?", "o": ["Bram Stoker", "Edgar Allan Poe", "Mary Shelley", "Oscar Wilde"], "a": 0, "s": "Who wrote Dracula? Is it Bram Stoker, Edgar Allan Poe, Mary Shelley, or Oscar Wilde?", "sa": "It was Bram Stoker."}, {"id": "d23", "q": "Which blood type is known as the universal donor?", "o": ["O negative", "A positive", "B negative", "AB positive"], "a": 0, "s": "Which blood type is known as the universal donor? Is it O negative, A positive, B negative, or AB positive?", "sa": "It was O negative."}, {"id": "d24", "q": "What is the capital of Turkey?", "o": ["Istanbul", "Izmir", "Ankara", "Antalya"], "a": 2, "s": "What is the capital of Turkey? Is it Istanbul, Izmir, Ankara, or Antalya?", "sa": "It was Ankara."}, {"id": "d25", "q": "Which metal is liquid at room temperature?", "o": ["Aluminium", "Mercury", "Tin", "Lead"], "a": 1, "s": "Which metal is liquid at room temperature? Is it Aluminium, Mercury, Tin, or Lead?", "sa": "It was Mercury."}, {"id": "d26", "q": "Which artist cut off part of his own ear?", "o": ["Pablo Picasso", "Claude Monet", "Salvador Dalí", "Vincent van Gogh"], "a": 3, "s": "Which artist cut off part of his own ear? Is it Pablo Picasso, Claude Monet, Salvador Dalí, or Vincent van Gogh?", "sa": "It was Vincent van Gogh."}, {"id": "d27", "q": "What is the largest moon in our solar system?", "o": ["Europa", "Titan", "Ganymede", "Callisto"], "a": 2, "s": "What is the largest moon in our solar system? Is it Europa, Titan, Ganymede, or Callisto?", "sa": "It was Ganymede."}, {"id": "d28", "q": "Which river flows through Cork city?", "o": ["The Lee", "The Blackwater", "The Bandon", "The Suir"], "a": 0, "s": "Which river flows through Cork city? Is it The Lee, The Blackwater, The Bandon, or The Suir?", "sa": "It was The Lee."}, {"id": "d29", "q": "What does CPU stand for?", "o": ["Central Processing Unit", "Core Processing Unit", "Central Program Utility", "Computer Power Unit"], "a": 0, "s": "What does CPU stand for? Is it Central Processing Unit, Core Processing Unit, Central Program Utility, or Computer Power Unit?", "sa": "It was Central Processing Unit."}, {"id": "d30", "q": "In which Shakespeare play does Shylock appear?", "o": ["Othello", "The Merchant of Venice", "Hamlet", "King Lear"], "a": 1, "s": "In which Shakespeare play does Shylock appear? Is it Othello, The Merchant of Venice, Hamlet, or King Lear?", "sa": "It was The Merchant of Venice."}, {"id": "d31", "q": "Which country gave the Statue of Liberty to the USA?", "o": ["The Netherlands", "Spain", "Britain", "France"], "a": 3, "s": "Which country gave the Statue of Liberty to the USA? Is it The Netherlands, Spain, Britain, or France?", "sa": "It was France."}, {"id": "d32", "q": "Which vitamin does sunlight help your body make?", "o": ["Vitamin K", "Vitamin A", "Vitamin C", "Vitamin D"], "a": 3, "s": "Which vitamin does sunlight help your body make? Is it Vitamin K, Vitamin A, Vitamin C, or Vitamin D?", "sa": "It was Vitamin D."}, {"id": "d33", "q": "Who was the first person in space?", "o": ["John Glenn", "Yuri Gagarin", "Neil Armstrong", "Alan Shepard"], "a": 1, "s": "Who was the first person in space? Is it John Glenn, Yuri Gagarin, Neil Armstrong, or Alan Shepard?", "sa": "It was Yuri Gagarin."}, {"id": "d34", "q": "Which element has the chemical symbol K?", "o": ["Calcium", "Krypton", "Phosphorus", "Potassium"], "a": 3, "s": "Which element has the chemical symbol K? Is it Calcium, Krypton, Phosphorus, or Potassium?", "sa": "It was Potassium."}, {"id": "d35", "q": "At what temperature in Fahrenheit does water boil at sea level?", "o": ["180 degrees", "232 degrees", "212 degrees", "100 degrees"], "a": 2, "s": "At what temperature in Fahrenheit does water boil at sea level? Is it 180 degrees, 232 degrees, 212 degrees, or 100 degrees?", "sa": "It was 212 degrees."}, {"id": "d36", "q": "Which trophy goes to the All-Ireland senior football champions?", "o": ["The Tommy Murphy Cup", "The Liam MacCarthy Cup", "The Sam Maguire Cup", "The Nicky Rackard Cup"], "a": 2, "s": "Which trophy goes to the All-Ireland senior football champions? Is it The Tommy Murphy Cup, The Liam MacCarthy Cup, The Sam Maguire Cup, or The Nicky Rackard Cup?", "sa": "It was The Sam Maguire Cup."}, {"id": "d37", "q": "Which river flows through Limerick city?", "o": ["The Moy", "The Suir", "The Nore", "The Shannon"], "a": 3, "s": "Which river flows through Limerick city? Is it The Moy, The Suir, The Nore, or The Shannon?", "sa": "It was The Shannon."}, {"id": "d38", "q": "How many points is a goal worth in Gaelic football?", "o": ["5", "3", "2", "1"], "a": 1, "s": "How many points is a goal worth in Gaelic football? Is it 5, 3, 2, or 1?", "sa": "It was 3."}, {"id": "d39", "q": "Who wrote A Christmas Carol?", "o": ["Jane Austen", "Charles Dickens", "Lewis Carroll", "Thomas Hardy"], "a": 1, "s": "Who wrote A Christmas Carol? Is it Jane Austen, Charles Dickens, Lewis Carroll, or Thomas Hardy?", "sa": "It was Charles Dickens."}, {"id": "d40", "q": "On what date is Nollaig na mBan, Women's Christmas?", "o": ["1 February", "8 December", "6 January", "31 December"], "a": 2, "s": "On what date is Null-ig na mon, Women's Christmas? Is it 1 February, 8 December, 6 January, or 31 December?", "sa": "It was 6 January."}, {"id": "d41", "q": "Who sings Fairytale of New York with Shane MacGowan?", "o": ["Enya", "Sinéad O'Connor", "Kirsty MacColl", "Dolores O'Riordan"], "a": 2, "s": "Who sings Fairytale of New York with Shane MacGowan? Is it Enya, Shin-ade O'Connor, Kirsty MacColl, or Dolores O'Reardon?", "sa": "It was Kirsty MacColl."}, {"id": "d42", "q": "In Home Alone, where is the family flying to when they leave Kevin behind?", "o": ["Florida", "Paris", "London", "Rome"], "a": 1, "s": "In Home Alone, where is the family flying to when they leave Kevin behind? Is it Florida, Paris, London, or Rome?", "sa": "It was Paris."}, {"id": "d43", "q": "What is 47 × 6?", "o": ["288", "242", "282", "272"], "a": 2, "s": "What is 47 times 6? Is it 288, 242, 282, or 272?", "sa": "It was 282."}, {"id": "d44", "q": "What is 38 × 7?", "o": ["276", "256", "246", "266"], "a": 3, "s": "What is 38 times 7? Is it 276, 256, 246, or 266?", "sa": "It was 266."}, {"id": "d45", "q": "What is 56 × 8?", "o": ["428", "488", "456", "448"], "a": 3, "s": "What is 56 times 8? Is it 428, 488, 456, or 448?", "sa": "It was 448."}, {"id": "d46", "q": "What is 73 × 4?", "o": ["292", "298", "282", "312"], "a": 0, "s": "What is 73 times 4? Is it 292, 298, 282, or 312?", "sa": "It was 292."}, {"id": "d47", "q": "What is 29 × 9?", "o": ["271", "261", "241", "251"], "a": 1, "s": "What is 29 times 9? Is it 271, 261, 241, or 251?", "sa": "It was 261."}, {"id": "d48", "q": "What is 64 × 3?", "o": ["194", "192", "172", "182"], "a": 1, "s": "What is 64 times 3? Is it 194, 192, 172, or 182?", "sa": "It was 192."}, {"id": "d49", "q": "What is 85 × 6?", "o": ["505", "480", "540", "510"], "a": 3, "s": "What is 85 times 6? Is it 505, 480, 540, or 510?", "sa": "It was 510."}, {"id": "d50", "q": "What is 15% of 80?", "o": ["16", "15", "12", "8"], "a": 2, "s": "What is 15 percent of 80? Is it 16, 15, 12, or 8?", "sa": "It was 12."}, {"id": "d51", "q": "What is 25% of 260?", "o": ["65", "60", "75", "52"], "a": 0, "s": "What is 25 percent of 260? Is it 65, 60, 75, or 52?", "sa": "It was 65."}, {"id": "d52", "q": "What is 20% of 145?", "o": ["31", "35", "27", "29"], "a": 3, "s": "What is 20 percent of 145? Is it 31, 35, 27, or 29?", "sa": "It was 29."}, {"id": "d53", "q": "What is 35% of 60?", "o": ["21", "18", "25", "24"], "a": 0, "s": "What is 35 percent of 60? Is it 21, 18, 25, or 24?", "sa": "It was 21."}, {"id": "d54", "q": "What is 10% of 470?", "o": ["74", "4.7", "47", "57"], "a": 2, "s": "What is 10 percent of 470? Is it 74, 4.7, 47, or 57?", "sa": "It was 47."}, {"id": "d55", "q": "What is 75% of 48?", "o": ["42", "36", "38", "32"], "a": 1, "s": "What is 75 percent of 48? Is it 42, 36, 38, or 32?", "sa": "It was 36."}, {"id": "d56", "q": "What is 40% of 85?", "o": ["32", "38", "34", "36"], "a": 2, "s": "What is 40 percent of 85? Is it 32, 38, 34, or 36?", "sa": "It was 34."}, {"id": "d57", "q": "What is 5% of 360?", "o": ["36", "15", "16", "18"], "a": 3, "s": "What is 5 percent of 360? Is it 36, 15, 16, or 18?", "sa": "It was 18."}]};
+const PH={"c": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2IxNWNmZiIvPgo8cGF0aCBkPSJNNDQgMTAwYy04IDUwIDQgOTAgMjIgOTZoNjhjMTgtNiAzMC00NiAyMi05NnoiIGZpbGw9IiNjOThhNTIiLz48cGF0aCBkPSJNNDAgMjAwYzQtMzQgMjgtNTIgNjAtNTJzNTYgMTggNjAgNTJ6IiBmaWxsPSIjZmZiM2QxIi8+CjxyZWN0IHg9Ijg2IiB5PSIxMjgiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNiIgcng9IjgiIGZpbGw9IiNmNmQzYmQiLz4KPGVsbGlwc2UgY3g9IjEwMCIgY3k9Ijk4IiByeD0iNDQiIHJ5PSI0OCIgZmlsbD0iI2Y2ZDNiZCIvPgo8ZWxsaXBzZSBjeD0iNTYiIGN5PSIxMDIiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiNmNmQzYmQiLz48ZWxsaXBzZSBjeD0iMTQ0IiBjeT0iMTAyIiByeD0iOCIgcnk9IjExIiBmaWxsPSIjZjZkM2JkIi8+CjxlbGxpcHNlIGN4PSI4MyIgY3k9Ijk4IiByeD0iNiIgcnk9IjciIGZpbGw9IiMyYjJiM2EiLz48ZWxsaXBzZSBjeD0iMTE3IiBjeT0iOTgiIHJ4PSI2IiByeT0iNyIgZmlsbD0iIzJiMmIzYSIvPgo8Y2lyY2xlIGN4PSI4NSIgY3k9Ijk1IiByPSIyIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTE5IiBjeT0iOTUiIHI9IjIiIGZpbGw9IiNmZmYiLz4KPGVsbGlwc2UgY3g9IjcyIiBjeT0iMTE2IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNmZjhmYTMiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSI4IiByeT0iNSIgZmlsbD0iI2ZmOGZhMyIgb3BhY2l0eT0iLjQ1Ii8+CjxwYXRoIGQ9Ik04MiAxMjBxMTggMTggMzYgMCIgc3Ryb2tlPSIjN2EyZTJlIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8ZyBmaWxsPSIjYzQ3YTRhIiBvcGFjaXR5PSIuNTUiPjxjaXJjbGUgY3g9Ijc2IiBjeT0iMTA4IiByPSIxLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjExMSIgcj0iMS42Ii8+PGNpcmNsZSBjeD0iODgiIGN5PSIxMDgiIHI9IjEuNiIvPjxjaXJjbGUgY3g9IjExMiIgY3k9IjEwOCIgcj0iMS42Ii8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iMTExIiByPSIxLjYiLz48Y2lyY2xlIGN4PSIxMjQiIGN5PSIxMDgiIHI9IjEuNiIvPjxjaXJjbGUgY3g9Ijk0IiBjeT0iMTA0IiByPSIxLjYiLz48Y2lyY2xlIGN4PSIxMDYiIGN5PSIxMDQiIHI9IjEuNiIvPjwvZz48cGF0aCBkPSJNNTQgOTZjLTItMzggMjItNTggNDYtNThzNTAgMTggNDYgNThjLTEwLTIwLTI2LTMwLTQ2LTMwLTYgMTItMjYgMjQtNDYgMzB6IiBmaWxsPSIjZDY5NjVjIi8+PGNpcmNsZSBjeD0iMTM4IiBjeT0iNzAiIHI9IjkiIGZpbGw9IiNmZjVmYTIiLz48Y2lyY2xlIGN4PSIxNDgiIGN5PSI2NCIgcj0iNiIgZmlsbD0iI2ZmNWZhMiIvPjwvc3ZnPg==", "o": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzJlYzRiNiIvPgo8cGF0aCBkPSJNNDAgMjAwYzQtMzQgMjgtNTIgNjAtNTJzNTYgMTggNjAgNTJ6IiBmaWxsPSIjMWQyMzMzIi8+PHBhdGggZD0iTTUyIDE4MGg5NiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1kYXNoYXJyYXk9IjggNiIvPjxwYXRoIGQ9Ik02MCAxOTJoODAiIHN0cm9rZT0iI2U2Mzk0NiIgc3Ryb2tlLXdpZHRoPSI2Ii8+CjxyZWN0IHg9Ijg2IiB5PSIxMjgiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNiIgcng9IjgiIGZpbGw9IiNmNmQzYmQiLz4KPGVsbGlwc2UgY3g9IjEwMCIgY3k9Ijk4IiByeD0iNDQiIHJ5PSI0OCIgZmlsbD0iI2Y2ZDNiZCIvPgo8ZWxsaXBzZSBjeD0iNTYiIGN5PSIxMDIiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiNmNmQzYmQiLz48ZWxsaXBzZSBjeD0iMTQ0IiBjeT0iMTAyIiByeD0iOCIgcnk9IjExIiBmaWxsPSIjZjZkM2JkIi8+CjxlbGxpcHNlIGN4PSI4MyIgY3k9Ijk4IiByeD0iNiIgcnk9IjciIGZpbGw9IiMyYjJiM2EiLz48ZWxsaXBzZSBjeD0iMTE3IiBjeT0iOTgiIHJ4PSI2IiByeT0iNyIgZmlsbD0iIzJiMmIzYSIvPgo8Y2lyY2xlIGN4PSI4NSIgY3k9Ijk1IiByPSIyIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTE5IiBjeT0iOTUiIHI9IjIiIGZpbGw9IiNmZmYiLz4KPGVsbGlwc2UgY3g9IjcyIiBjeT0iMTE2IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNmZjhmYTMiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSI4IiByeT0iNSIgZmlsbD0iI2ZmOGZhMyIgb3BhY2l0eT0iLjQ1Ii8+CjxwYXRoIGQ9Ik04MiAxMjBxMTggMTggMzYgMCIgc3Ryb2tlPSIjN2EyZTJlIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8ZyBmaWxsPSIjYzQ3YTRhIiBvcGFjaXR5PSIuNTUiPjxjaXJjbGUgY3g9Ijc2IiBjeT0iMTA4IiByPSIxLjYiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjExMSIgcj0iMS42Ii8+PGNpcmNsZSBjeD0iODgiIGN5PSIxMDgiIHI9IjEuNiIvPjxjaXJjbGUgY3g9IjExMiIgY3k9IjEwOCIgcj0iMS42Ii8+PGNpcmNsZSBjeD0iMTE4IiBjeT0iMTExIiByPSIxLjYiLz48Y2lyY2xlIGN4PSIxMjQiIGN5PSIxMDgiIHI9IjEuNiIvPjxjaXJjbGUgY3g9Ijk0IiBjeT0iMTA0IiByPSIxLjYiLz48Y2lyY2xlIGN4PSIxMDYiIGN5PSIxMDQiIHI9IjEuNiIvPjwvZz48cGF0aCBkPSJNNTQgOTJjLTQtNDAgMjAtNTggNDYtNTggMjggMCA1MiAxNiA0NiA1OC04LTYtMTQtOC0yMi04LTYgMC0xMCA0LTI0IDRzLTIyLTYtMzAtNmMtNiAwLTEwIDQtMTYgMTB6IiBmaWxsPSIjYjU2NTJlIi8+PHBhdGggZD0iTTk2IDM0cTYtMTIgMTYtNiIgc3Ryb2tlPSIjYjU2NTJlIiBzdHJva2Utd2lkdGg9IjYiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "d": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmOWYxYyIvPgo8cGF0aCBkPSJNNDAgMjAwYzQtMzQgMjgtNTIgNjAtNTJzNTYgMTggNjAgNTJ6IiBmaWxsPSIjZDk2NjFhIi8+CjxyZWN0IHg9Ijg2IiB5PSIxMjgiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNiIgcng9IjgiIGZpbGw9IiNmNmQzYmQiLz4KPGVsbGlwc2UgY3g9IjEwMCIgY3k9Ijk4IiByeD0iNDQiIHJ5PSI0OCIgZmlsbD0iI2Y2ZDNiZCIvPgo8ZWxsaXBzZSBjeD0iNTYiIGN5PSIxMDIiIHJ4PSI4IiByeT0iMTEiIGZpbGw9IiNmNmQzYmQiLz48ZWxsaXBzZSBjeD0iMTQ0IiBjeT0iMTAyIiByeD0iOCIgcnk9IjExIiBmaWxsPSIjZjZkM2JkIi8+CjxlbGxpcHNlIGN4PSI4MyIgY3k9Ijk4IiByeD0iNiIgcnk9IjciIGZpbGw9IiMyYjJiM2EiLz48ZWxsaXBzZSBjeD0iMTE3IiBjeT0iOTgiIHJ4PSI2IiByeT0iNyIgZmlsbD0iIzJiMmIzYSIvPgo8Y2lyY2xlIGN4PSI4NSIgY3k9Ijk1IiByPSIyIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTE5IiBjeT0iOTUiIHI9IjIiIGZpbGw9IiNmZmYiLz4KPGVsbGlwc2UgY3g9IjcyIiBjeT0iMTE2IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNmZjhmYTMiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGN4PSIxMjgiIGN5PSIxMTYiIHJ4PSI4IiByeT0iNSIgZmlsbD0iI2ZmOGZhMyIgb3BhY2l0eT0iLjQ1Ii8+CjxwYXRoIGQ9Ik04MiAxMjBxMTggMTggMzYgMCIgc3Ryb2tlPSIjN2EyZTJlIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8cGF0aCBkPSJNNjIgMTEyYzQgMzQgMjAgNDYgMzggNDZzMzQtMTIgMzgtNDZjLTYgMTQtMTYgMjItMzggMjJzLTMyLTgtMzgtMjJ6IiBmaWxsPSIjYTlhOWE5IiBvcGFjaXR5PSIuOCIvPjxwYXRoIGQ9Ik04NCAxMjRxMTYgOCAzMiAwIiBzdHJva2U9IiNhOWE5YTkiIHN0cm9rZS13aWR0aD0iNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTU4IDgyYzAtMzQgMjAtNDggNDItNDhzNDQgMTIgNDIgNDhjLTYtMTQtMTgtMjItNDItMjJzLTM2IDgtNDIgMjJ6IiBmaWxsPSIjYjliOWI5Ii8+PC9zdmc+"};
+const P=[
+ {id:'c',name:'Caoimhe',say:'Kweeva',c:'#b15cff',n:3,t:25,lvl:'Easy'},
+ {id:'o',name:'Oisín',say:'Osheen',c:'#2ec4b6',n:4,t:20,lvl:'Medium'},
+ {id:'d',name:'Dad',say:'Dad',c:'#ff9f1c',n:4,t:12,lvl:'Hard'}];
+const ST=[{name:'Through the clouds',short:'Clouds',t:350},{name:'Up into the sky',short:'Sky',t:750},{name:'Out into space',short:'Space',t:1200},{name:'Land on the Moon',short:'Moon',t:1700}];
+const GOOD=['Brilliant!','Spot on!','Well done!','Correct! Super!','Yes! Great job!','Amazing!'];
+const MISC={turn_c:"Kweeva, you're up!",turn_o:"Osheen, you're up!",turn_d:"Dad, you're up!",bad:'Oh no!',time:"Time's up!",boost:'Team boost! Everyone got it right. Plus fifty metres!',
+ clear_1:'Stage 1 cleared! Next target, 750 metres.',clear_2:'Stage 2 cleared! Next target, 1200 metres.',clear_3:'Stage 3 cleared! Next target, 1700 metres. Next stop, the Moon!',
+ fuel_1:"Oh no, out of fuel! We needed 350 metres. Let's have another go!",fuel_2:"Oh no, out of fuel! We needed 750 metres. Let's have another go!",
+ fuel_3:"Oh no, out of fuel! We needed 1200 metres. Let's have another go!",fuel_4:"Oh no, out of fuel, so close to the Moon! We needed 1700 metres. Let's have another go!",
+ win:'We landed on the Moon! Amazing teamwork, everyone!'};
+GOOD.forEach((g,i)=>MISC['good_'+i]=g);
+const TEXT={...MISC};
+for(const k in QS)for(const q of QS[k]){TEXT['q_'+q.id]=q.s;TEXT['a_'+q.id]=q.sa}
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem('rttm-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rttm-'+k,JSON.stringify(v))}catch(e){}}};
+let musicOn=store.get('music',true),voiceOn=store.get('voice',true);
+
+/* ---------- avatars ---------- */
+const avHTML=(p,id)=>`<span class="av"${id?` id="${id}"`:''} style="--c:${p.c};background-image:url(${PH[p.id]})"></span>`;
+function setAv(el,p){el.style.setProperty('--c',p.c);el.style.backgroundImage=`url(${PH[p.id]})`}
+$('cards').innerHTML=P.map(p=>`<div class="card" style="--c:${p.c}">${avHTML(p)}<b>${p.name}</b><span>${p.lvl} · ${p.t} seconds</span></div>`).join('');
+
+/* ---------- audio ---------- */
+let ctx=null,master,musicG,sfxG,voiceG,noiseBuf;
+const MUSIC_VOL=.55;
+function initAudio(){
+ if(ctx){ctx.resume&&ctx.resume();return}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ ctx=new AC();master=ctx.createGain();master.gain.value=.9;master.connect(ctx.destination);
+ musicG=ctx.createGain();musicG.gain.value=MUSIC_VOL;musicG.connect(master);
+ sfxG=ctx.createGain();sfxG.gain.value=.6;sfxG.connect(master);
+ voiceG=ctx.createGain();voiceG.gain.value=1;voiceG.connect(master);
+ noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ ctx.resume&&ctx.resume();
+ try{if(!window.__sil){const el=new Audio('data:audio/wav;base64,UklGRmQfAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAfAAD//wEAAQAAAAEA//8BAP////8AAAEAAAD//wEAAAAAAAEAAQD/////AQAAAP//AQAAAAEAAAABAAEAAAD///////8BAAEAAQAAAAEAAAAAAAEAAAABAP////8AAAAA//8AAAAAAQAAAAAAAAABAP//AAD/////AQAAAAAAAQAAAAAAAAAAAAEAAAD//wAAAAD//wAAAAD//wAAAAD/////AQAAAAEA//8BAAEAAQAAAAAAAAAAAAEAAAD//wEAAQD///////8BAP////8AAAEAAAD/////AQAAAAAAAQABAAEA////////AAD/////AAD//wEA//8BAP//AAD//wAAAAD/////AQABAAAAAQABAAEAAAAAAP//AAABAP///////wAAAAD/////AAABAAEAAQD///////8BAP////8AAAEA/////wAAAAABAAAAAAABAAAAAQD/////AAABAP//AQAAAAEA/////wEAAQD//wAAAAABAAAAAAD//wAAAQD//wAAAQD//wAAAQAAAAAAAAD/////AAD//wEAAQAAAAAAAAABAAEAAAABAAAAAAABAP//AQD/////AQABAP//AAAAAAEAAAABAP//AAABAAEAAQABAP//AAD//wEAAQABAAAAAAD//wEAAAABAAAA//8BAAAAAAABAAEA//8BAAAA//8BAAAA//8BAAAAAQAAAAAAAQABAAAA//8BAAAA//8AAP////8BAP//AAD//wAA//8AAP//AAAAAAAA/////////////wEAAAD/////AAAAAAAAAQAAAP////8AAAEAAQABAAEA/////wAAAQAAAAEAAQAAAAEA/////wAAAQD//wEAAQAAAAAA/////wEAAAABAAAAAQABAP//AAD//wAA//8BAAAAAAAAAP//AAD//wAAAAAAAAAA//8AAP////8AAP//AAABAAEAAQABAP//AAAAAAAAAAD/////AQAAAAAA////////AQD//wAAAAABAAAAAQD//wAA//8BAAAAAAABAAEAAAD//wAAAQAAAAAAAQAAAAAAAQAAAP///////wAA/////wEAAAABAAAAAAABAP//AAABAAEA//8AAP//AAD//wEAAQD//wAAAQABAAAAAAAAAP//AAABAAEAAAABAP//AAABAP///////wAAAAABAAEAAAD//wAA//8BAAEAAAAAAAEAAQAAAAAAAAD//wAA//8AAAAAAQAAAP//AQD//wAAAQAAAAEAAQAAAP//AQABAAAAAAAAAAAA/////wAA//8BAAAAAAABAP//AQAAAP//////////AQD/////AAD//wAA//8AAP//AQD//////////wEA////////AAABAP////8BAAEAAQD//wEA//8AAAAA//8AAAAA/////wAAAQABAP//AQABAAAAAQABAAAA/////wEA//8AAP////8BAAEAAAD/////AQD//wAAAAAAAAEAAQD//wAAAQABAAAAAQAAAAAA//8AAAEAAAD//wEAAAAAAP////8AAAAA//8AAAEAAQABAP//AAABAAAAAQD//wAAAAABAAAA//8AAAAA//////////8AAAEAAAAAAP//AQD/////AQAAAP//AAABAAEA//8AAAAAAQD//wEAAAD/////AAAAAAAAAQAAAAAAAAAAAP//AQD//wEAAQABAAAAAQD//wEA//////////8BAP//AQABAAEAAQAAAP//AQD/////AQABAAAAAAAAAAEAAAAAAAEAAQAAAAAAAAAAAAAAAAABAAAA//8AAAAA//8BAP//AQABAAAAAAD//wEAAQD//wAAAAAAAAEA/////wAAAQAAAAEAAAAAAAAAAQABAAEAAQAAAAAA/////wAA/////wEAAQAAAAAAAQD//wAAAQD//wEAAQABAP//AQAAAAAAAQABAP//AQABAAAA//8BAP//AQAAAP//AAD/////AAAAAAAAAQAAAAAAAQAAAP//AAABAAAAAQD//wAAAQD//wEAAAAAAAAAAAD/////AQABAAEA/////////////wAA//8AAAEA/////wEAAAD//wEAAQAAAAEAAQAAAP//AAD/////AAABAP//AAAAAP//AAAAAAAAAQAAAAAAAQABAAAAAAAAAAEAAAD//wAAAQAAAAEAAAABAAAA//8BAAAAAQD//wEAAAABAAEAAQD//wAAAAAAAAAAAAAAAAEAAAABAAEAAQABAP////8AAP////8AAP//AQAAAAEAAQABAAEAAAABAAAAAQABAAEAAAD///////8BAAEAAQABAAAA//8BAP//AQAAAAAAAAD/////AAAAAAEAAQABAAEAAQAAAP//AQD//wEAAQABAAEAAAD//wAAAAD//wEA//////////8AAAEA//8BAAAAAQABAAAA//8AAAAA//8AAP//AAD/////AAD//wAAAQABAAAA//8BAAAA//8BAP///////wEA//8BAAEAAQABAAAAAQD/////AQABAAEAAAD//wAAAAAAAAEA/////wAAAAD//wEAAAABAAEA//8BAP//AAAAAAEAAAAAAP////8AAAAAAQABAAEAAQAAAP////8AAAAAAAABAAAAAQABAAEAAQABAAAAAAAAAP//AQD/////AAD//wEAAAD//wEA//8AAAAA/////wAA//8AAP//AAABAP//AAABAAAA//8AAAEAAQAAAAAAAAABAP//AAABAP//AQAAAAAAAAABAAAAAAABAAAA//8AAP////8BAAAAAQAAAP//AQD/////AQABAAAAAAAAAP//AQAAAAAAAQAAAAEAAQABAAAAAQAAAP//AQABAP//////////AAAAAAEA//8AAP//AQAAAP//AAAAAP///////wAAAQD/////AQAAAAEAAQD/////AAD//////////wEAAAD/////AQD//wAAAAD//wAAAQABAP//AQD//wAA//8AAAAA//8AAAAAAQD//wEAAAAAAP//AAD/////AQABAAAAAQD///////8BAP//AQABAAEA/////wAAAQAAAP////8BAAEAAAD/////AAABAAAA//////////8BAAAAAAD//wAA//8AAP//AAAAAAEAAAAAAAEAAAAAAP//AAABAP//AAAAAAAAAQABAP//AQAAAAAAAAD/////AQAAAAEAAQD//wAAAQABAAEAAAAAAAAA//8AAAEA/////wAAAAAAAP//AQD///////8AAP///////wEAAQAAAP//AAABAAEAAAAAAAAAAAABAAEAAQABAP//AAAAAP//AQAAAAAA//8BAAAAAAAAAAAAAAD/////////////AAAAAAAAAQD//wEAAAAAAAEAAQAAAP//AQAAAAEAAAABAP///////wEA//8AAAAAAQAAAP//AAAAAP//////////AQD//wEAAQD/////AAABAAAAAAD/////AAABAP///////wAAAAD//wEAAAABAP//AAABAAEAAAAAAAEAAAAAAP//AQD//wAAAQD//wEAAQD/////AAD//wEAAQD//wAA////////AQD//wEAAAAAAAEA//8BAAEAAAD/////AAAAAP//AQD/////AAABAAEAAQD//////////wAAAQAAAAEAAAAAAAAAAQABAAEAAQABAAAAAQD///////8AAP//AAD//wEA/////wAAAQAAAP////8BAAEAAAABAP//AQAAAAEA//8BAAEAAQABAAEAAQAAAP///////wAA//8BAP//AQD//wAAAQAAAAAAAAAAAAEAAAAAAAEAAQD//wEAAQAAAAEA//8AAAEAAAABAAEAAAAAAAAA////////AQAAAAEAAQD//wEAAQD/////AAABAAEA//////////8BAAEAAQABAP////8AAP///////////////wEAAAD/////AQD//wEAAQABAAAAAAAAAAEA//8BAAEA/////wAA//8BAAAAAQABAP//AQAAAAAA//8BAAAAAAAAAP///////wAAAQAAAAAA//8BAAAAAQD//wAA//8AAAAAAQD///////8AAAAAAAAAAP//AAAAAP//AQD//wEA//8AAAAAAAD/////AAD//wAAAQD//wAAAQAAAP//AAD/////AQAAAAEAAQABAAEAAQD//wEAAQAAAP//AAD//wEAAQD/////AAAAAP//AAD//wAAAAABAP////////////8AAP//AQABAP//AQABAP///////////////wEAAQAAAAEAAAAAAAAAAAAAAAEAAQD//////////wAA//////////8AAAEAAQABAP//AAD/////////////AQD//wEA//8AAAAA//8BAAAAAQD//wAAAAD//wAAAAD/////AQABAP////8AAAAAAAABAP//AQD//wAAAQAAAAEAAAD//wEAAQAAAAEA//8BAAAAAAABAAAA////////AQD//wAA/////wAA////////AQD//wEAAQD//////////wEAAAABAAAAAQD//wEAAQD//wEA/////wAAAAD//wAAAQAAAAAAAQD//wAAAQD//wAAAQABAAAAAQAAAAAA//8BAAEAAQAAAAAAAQAAAAEA//8BAAEA//8BAAAAAQD//wAA//8AAP//AQD//wEAAAABAAAAAQAAAP//AQD//wEAAQAAAAAAAQABAAEA//8BAAAAAAD//wEAAQAAAAAAAQABAP//AQABAAAA//8BAAAAAAD//wAAAAABAAEAAQABAP//AQD//wAA////////AQAAAP////8BAAEAAAAAAAAAAAABAAEAAQD//wAAAQABAP//AQD/////AQAAAAEAAQAAAAAAAQD//wEAAQABAAEAAAABAAEAAQAAAP////8BAAAA////////AAD//wEAAQD/////AQABAAEAAAABAAEAAQABAAAAAQD//wEAAQD//wEAAQABAAAA/////wAAAQD/////AQAAAP//AAAAAP//AQABAAAAAQABAP///////wAAAQAAAP//AAABAAAAAAABAAEAAAAAAP//AQABAP////8BAAAAAQABAAEAAAABAP///////wAA//8BAAEAAAABAP//AAAAAAEAAQD//wEAAQABAAEAAAABAAAAAAABAAEAAQABAAEA//8BAAAA//8AAP//AQABAP//////////AQAAAAAAAAABAAEAAQAAAAEAAQD/////AQD//wEA//8AAAEA//8BAAAA//8AAAEAAAAAAAEA/////wAAAAAAAP//AAABAAEAAAD//wAAAQAAAAEAAAD//wEAAQD//wEAAQABAP//AQAAAAAAAQD//wAAAAABAAAAAQAAAP//AQD//wAAAQD//wAAAAD//wEA//8AAP//AQD//wEAAAD/////AQD//wEAAQD/////AQD//wAAAQABAAAAAAABAAAA////////AAAAAP////8BAAAAAAAAAAEA//8AAAAAAAAAAAEAAQAAAAEA//8BAP//AQD//wEAAQABAAEAAAAAAAAA//8AAP////8BAP////8BAAEAAQD//////////wAAAQD//wEAAAABAAAA//8BAAAAAAAAAAEAAAAAAP//AQAAAAEAAQD//wAAAQABAP//AAD/////AQABAP////8AAP//AAD//wEAAAABAAEA//8AAAAA/////wEA//8AAP//AQD//wAAAAABAP////8AAAEAAQD//wEA//8BAAAA//8AAAAAAAABAAAA/////wAAAAAAAP////8AAAEAAQD//wAA//////////////////8BAP//AAABAP//AQD//wEA/////wEA/////wAAAQAAAAEA//8BAAEAAAAAAP//AAD/////AQD//wAAAAAAAAEAAAD//wEAAAAAAAAA//8AAAAAAAD//////////wEAAQD//wEA//8AAAAAAAABAAEAAQAAAAEA//8BAP//AAD/////AQABAP////8BAAAAAAD//wAAAQABAAAAAAD///////8BAAEA//8BAAAAAQD///////////////8BAAAAAQAAAAAAAQABAAAAAAD//////////wAAAAABAAAAAQD//wEAAAAAAAAA/////wEAAQABAAEAAAABAAEAAQAAAP//AAD//wEAAAABAAEAAQABAAAA//8AAAEAAAAAAAAA/////wAA//8BAAEAAAAAAAAAAQABAAEA/////wEAAQABAAAAAQABAAAA//8AAP////8AAAAAAQAAAAEA//8BAP////8BAAAA/////wEAAAD//wAA//8BAAEAAQD///////8BAP//AQD//wAA//8BAAEAAAAAAP//AAABAAEA//8BAAAA//8AAAEAAAAAAP//AQABAAAAAAAAAAAAAAABAAEAAQABAP///////wEA/////wAAAQABAAEA//8BAP//AAAAAAEA////////AAAAAP//AQAAAP//AQABAP//AQABAAAAAQABAAAA//8BAP//AAABAAAAAAD//wAA/////wEA//8AAP////8BAP//AQABAAAAAAD//////////wEA//8BAAAAAAABAAAAAQAAAP//AAAAAAEAAAD//wEAAAAAAP//AAABAAEAAQAAAAEAAQAAAP//AAAAAP//AAD//wAAAAABAAAAAQD///////8BAAEAAAABAP//AAAAAAEAAQAAAP//AQABAAAA//8AAAAA//8BAP//AQABAP//AQD//wEAAQABAAEAAQABAP//AQAAAAAAAQAAAAAAAQD/////AAD//wAA//////////8AAP//AAABAP////8BAAAA//8AAP//AQAAAP//AQAAAAEAAAABAP//AAAAAAEAAQD/////AAD//wEAAQABAP//AQAAAAEAAQABAAAAAQD//wAAAQAAAAEA/////wEA//8AAAEAAQABAAAAAQABAP//AQABAAEAAQD//wEAAQABAAEA//8AAP//AQAAAAAAAQABAAAA//////////8BAP////8AAAAAAQAAAAAA/////wEA//8BAAEAAAD//wEAAQAAAAEA//////////8BAAAAAAD//wEA//8BAAEA//8BAAEAAQAAAAAAAAABAAEAAAAAAAEAAAAAAAEA////////AQD/////AQD//wEAAAABAAEAAAABAAEA//8AAP//////////AQABAAEAAAAAAP////8AAAAA//8BAAAAAAAAAAEAAAABAAAA//8BAP////8BAAAAAAD//wEAAQABAP//AAD//wEAAAAAAP//AQD//////////wAAAAD//wAA/////wAAAQAAAAAA//8BAP//AQAAAAEAAAD//wEA//////////8BAP//AQAAAP//////////AQD//wEA//8AAP//AQD/////AAABAAEAAQABAP//AQAAAP//AQD/////AQAAAAEAAAABAAEA/////wEA/////wAAAAD//wEA//8AAP////8AAAEAAQD//////////wAAAAABAAAAAQAAAP////8AAAEAAAD//wEA/////wAAAAABAAEA//8AAAEAAAAAAAAAAAD//wAAAQABAAEAAQD/////AQD/////AAD//wAAAAD/////AAAAAAAA//8BAAAA////////AAAAAAAAAAD//wEAAAAAAP//AQABAAEA//8BAP//AQAAAAAA////////AAABAAEAAAAAAAEA//8BAAEA//8AAAAA/////wAA//8BAAEAAAAAAAEAAQAAAAAA//8AAAAA//8AAP////8AAAEAAAAAAAAAAQAAAP//AAD//wEAAAD/////AAAAAP//AAD///////8BAAEAAAABAAEAAQABAP////8BAAAAAQABAAEAAAAAAP//AQAAAAAAAQAAAP//AAAAAAAA/////wAA/////wAAAQD//wAAAAAAAAEAAQABAP//AAD//wEAAQD/////AQABAP//AAD///////8BAP//AQABAAEAAQD//wEA//8BAAEAAAD/////AQABAAAA/////wEAAQD///////8BAAEAAAD/////AAD//wAAAAABAAEAAQABAP////8AAAAAAAABAAAAAQABAAAAAAD/////AAD//wEA//8BAAAAAQD//wAAAAAAAP//AQAAAP///////wAAAAD/////AQAAAP//AAABAP////8AAAEA//8BAAEA//8BAP//////////AQABAAEAAQABAAEAAAAAAP//AQAAAAEA//8BAP////8AAP////8BAP////8BAP////8AAAAAAAABAAAA//8AAAAAAAABAP////8BAAAAAQD/////AAAAAAEAAAAAAP//AQAAAP////8BAAAAAAAAAAAAAAD//wAAAQABAAEAAQABAP//AQAAAAEA//8AAP//AQABAAAA//8AAAAAAAAAAAEAAQD//wAAAQAAAP//AAD//wEA//8AAAEAAQAAAP//AQD//wEA/////wAAAAAAAAEAAAABAAEAAQAAAP///////wEAAAD//wAAAQABAAEAAQAAAAEAAAABAAAAAQABAP//AQAAAP//AAAAAAEA//8AAAEAAAAAAAEA//8AAAAAAAAAAP///////wAAAAAAAP///////wEA/////wAAAAABAAAAAAAAAP//AAD//wEA/////wEA//8BAAEAAAAAAP//AAABAAEA//8AAP//AQD//wEAAAAAAAAA/////wAAAQD//wAA//8AAAAAAAABAAAA/////wEAAQAAAP////8BAAEA//8AAAEAAAABAP//AQAAAP//AQD/////AQAAAAAAAQD//wEAAQABAAAAAQAAAP////8AAAEA//8BAP////8BAP//AQAAAAEA//8BAAEAAAAAAAEAAQAAAAAAAAABAP//AQABAAAAAQD/////AAAAAAEAAQABAAEA/////wEAAQD/////AQABAAEAAAAAAAAA/////wAA//8AAP//AQD//wEAAQD//wAAAAD//wAAAAAAAP//AQABAAAAAAD//wEA/////wAA//8BAP////8AAAAAAQD//wAAAAABAP////8BAP//AAD//wEA//8AAAEA/////wAA//8BAP///////wEA//8AAAEAAAABAP///////wEAAAABAP//AAAAAP//////////AAAAAAEA//8BAP//AQAAAP///////wAAAAD//wEA//8BAAAAAAAAAP//AAAAAAEAAAAAAAAAAAABAAAAAQAAAP//AQD/////AAABAP////8BAP//AQABAAAAAQAAAP//////////AAAAAAAAAQAAAAAAAQD//wAAAAAAAAAAAQABAAEAAQD//wEAAQD//wEAAQAAAAAAAQAAAP//AAABAAEAAAAAAAAAAQAAAAAAAQD/////AQABAP//////////AAD//wEAAQAAAAEAAAD///////8BAAEAAQABAP////////////8BAAEAAAAAAAAAAAD//wAA//8BAP///////wAAAQAAAAEAAQABAAAAAQABAAEA//8AAAAAAQD//wAAAQABAP////8BAAAAAQAAAAAAAQABAAAAAAD//////////wAAAQD//wEAAAD//wAAAAD/////AQAAAP//AQAAAP//AAABAAAA//8AAAEAAQD//////////wEAAQAAAAEAAAAAAAAA//8BAAAAAQD//wAAAAD//wAA/////wAAAQABAAEA//8BAP///////wEA////////AAAAAP////8AAAEAAQABAAEA//8AAAAA/////wEAAAD/////AAAAAP////8BAAEAAAABAP//AAAAAP////8BAP//AAABAAAAAQD//wEAAQD/////AQD/////AQABAAEA////////AAABAAEA//8BAAEA/////////////wEAAQABAAEAAAD//wEAAAD/////AQD///////8AAAEAAAD//wEAAAAAAAAAAQABAAEA//8AAAAAAQD//wEAAQABAP//AQAAAP//AQD//wAA//8AAAAAAAD/////AQABAAEAAAABAAEAAQAAAP//AQD/////AQAAAAEAAQAAAAEAAQAAAP//AQD/////AAD//wAA//8AAP//AAAAAAEA//8AAAAAAQABAAAAAAABAP//AAAAAAAA/////wEA////////AQAAAAEAAAAAAP//AAAAAP//AQAAAAEA//8BAAEA/////wAAAQAAAAAA//8AAP//AAD//wAAAAABAAEAAAABAAEAAAABAP////8AAAAAAAAAAP//AQAAAP//AQD/////AAAAAAEA//8AAAAAAQABAAAA//8AAP//AQD//wEAAAABAAEAAAD/////AAABAAEAAQABAP//AQABAP//AAD//wEAAAABAAEA/////wAAAQABAAAA//8AAP//AAABAAAAAQD///////8AAAEAAQD//wEAAAAAAAEAAQAAAAEA//8AAAEAAQABAP//////////AAD//wAA/////wAAAAD///////8AAP//AAABAAAAAAAAAAAA/////wAAAAAAAAEA////////AAABAAAAAQAAAAAA//8BAAEAAQD//w==');el.loop=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');const pr=el.play();if(pr&&pr.catch)pr.catch(()=>{});window.__sil=el}}catch(e){}
+ setTimeout(()=>{if(ctx&&ctx.state!=='running')toast('Tap the screen to turn the sound on')},900);
+ try{const sb=ctx.createBufferSource();sb.buffer=ctx.createBuffer(1,1,22050);sb.connect(ctx.destination);sb.start(0)}catch(e){}
+}
+addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running')ctx.resume();if(window.__sil&&window.__sil.paused){const pr=window.__sil.play();if(pr&&pr.catch)pr.catch(()=>{})}},true);
+const mf=m=>440*2**((m-69)/12);
+function tone(f,t,dur,type='sine',vol=.3,dest=sfxG,f2=null,att=.008){
+ if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,vol,ftype,f1,f2,dest=sfxG){
+ if(!ctx)return;const s=ctx.createBufferSource();s.buffer=noiseBuf;s.loop=true;const fl=ctx.createBiquadFilter();fl.type=ftype;fl.frequency.setValueAtTime(f1,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=ftype==='bandpass'?2:.7;
+ const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.02,dur/3));g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)}
+const SFX={
+ right(){const t=ctx.currentTime;[72,76,79,84].forEach((m,i)=>tone(mf(m),t+i*.07,.35,'triangle',.28))},
+ wrong(){const t=ctx.currentTime;tone(220,t,.45,'sawtooth',.16,sfxG,110);tone(233,t,.45,'square',.07,sfxG,116)},
+ tick(){const t=ctx.currentTime;tone(1500,t,.05,'square',.12)},
+ blip(){const t=ctx.currentTime;tone(660,t,.12,'triangle',.22,sfxG,990)},
+ boost(){const t=ctx.currentTime;noise(t,1.1,.35,'bandpass',300,5000);[60,64,67,72,76,79,84].forEach((m,i)=>tone(mf(m),t+.15+i*.06,.3,'square',.08))},
+ crash(){const t=ctx.currentTime;tone(500,t,1.2,'sawtooth',.18,sfxG,40);noise(t+.1,1.2,.4,'lowpass',2000,120)},
+ win(){const t=ctx.currentTime;[[67,0],[72,.15],[76,.3],[79,.45],[84,.65],[79,.95],[84,1.1]].forEach(([m,d])=>{tone(mf(m),t+d,.5,'square',.1);tone(mf(m-12),t+d,.5,'triangle',.18)})},
+ clear(){const t=ctx.currentTime;[[72,0],[76,.12],[79,.24],[84,.4]].forEach(([m,d])=>tone(mf(m),t+d,.45,'triangle',.25))}
+};
+function sfx(n){if(ctx)try{SFX[n]()}catch(e){}}
+
+/* music: C Am F G at 108 bpm */
+const CH=[[60,64,67,48],[57,60,64,45],[53,57,60,41],[55,59,62,43]];
+const MEL=[76,0,79,0,76,74,72,0, 72,0,76,0,81,0,79,0, 81,0,79,77,76,0,72,0, 74,0,71,0,74,76,74,0];
+let mTimer=null,mStep=0,mNext=0;const E8=60/108/2;
+function musicTick(){
+ while(mNext<ctx.currentTime+.15){
+  const t=mNext,s=mStep%32,bar=Math.floor(s/8),b=s%8,ch=CH[bar];
+  if(b%2===0)tone(mf(ch[3]+(b%4?24:12)),t,E8*1.8,'triangle',.55,musicG);
+  tone(mf(ch[[0,1,2,1][b%4]]+12),t,E8*.9,'square',.09,musicG);
+  if(MEL[s])tone(mf(MEL[s]),t,E8*1.7,'sine',.32,musicG,null,.02);
+  if(b%2===1)noise(t,.05,.14,'highpass',7000,null,musicG);
+  mStep++;mNext+=E8;
+ }
+}
+function musicStart(){if(!ctx||mTimer||!musicOn||paused||!playing)return;if(ctx.state!=='running')ctx.resume();mNext=ctx.currentTime+.05;mTimer=setInterval(musicTick,25);musicTick()}
+function musicStop(){clearInterval(mTimer);mTimer=null}
+function duck(on){if(!ctx)return;const g=musicG.gain;g.cancelScheduledValues(ctx.currentTime);g.setTargetAtTime(on?MUSIC_VOL/4:MUSIC_VOL,ctx.currentTime,.08)}
+
+/* ---------- voice ---------- */
+const CLIPS={},BUF={};let vTok=0,vSrc=null,vTimer=null,curCb=null;
+['c','o','d','misc'].forEach(f=>fetch('voice/'+f+'.json').then(r=>r.ok?r.json():{}).then(j=>Object.assign(CLIPS,j)).catch(()=>{}));
+function b64buf(b){const s=atob(b.replace(/^data:[^,]*,/,''));const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
+function getBuf(k){
+ if(!ctx||!CLIPS[k])return Promise.resolve(null);
+ if(!BUF[k])BUF[k]=new Promise(res=>{try{const p=ctx.decodeAudioData(b64buf(CLIPS[k]),res,()=>res(null));if(p&&p.catch)p.catch(()=>res(null))}catch(e){res(null)}});
+ return BUF[k]}
+let ttsVoice=null;
+function pickVoice(){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];ttsVoice=vs.find(v=>/^en[-_]IE/i.test(v.lang))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function stopVoice(){vTok++;curCb=null;clearTimeout(vTimer);if(vSrc){try{vSrc.onended=null;vSrc.stop()}catch(e){}vSrc=null}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}duck(false)}
+function say(keys,cb){
+ stopVoice();const tok=vTok;keys=[].concat(keys);curCb=cb||null;
+ const done=()=>{if(tok!==vTok)return;curCb=null;duck(false);cb&&cb()};
+ if(!voiceOn){vTimer=setTimeout(done,250);return}
+ duck(true);let i=0;
+ const next=()=>{
+  if(tok!==vTok)return;
+  if(i>=keys.length)return done();
+  const k=keys[i++];
+  getBuf(k).then(buf=>{
+   if(tok!==vTok)return;
+   if(buf){const s=ctx.createBufferSource();s.buffer=buf;s.connect(voiceG);s.onended=()=>{if(vSrc===s)vSrc=null;next()};vSrc=s;s.start();return}
+   speakTTS(TEXT[k]||'',tok,next)});
+ };
+ next();
+}
+function speakTTS(text,tok,next){
+ const ss=window.speechSynthesis;let fin=false;const go=()=>{if(fin)return;fin=true;clearTimeout(vTimer);if(tok===vTok)next()};
+ vTimer=setTimeout(go,1200+text.length*80);
+ if(!ss||!text){clearTimeout(vTimer);vTimer=setTimeout(go,ss?50:600);return}
+ try{const u=new SpeechSynthesisUtterance(text);if(ttsVoice){u.voice=ttsVoice;u.lang=ttsVoice.lang}else u.lang='en-IE';u.rate=.97;u.pitch=1.05;u.onend=go;u.onerror=go;ss.speak(u)}catch(e){go()}
+}
+function prefetch(keys){keys.forEach(getBuf)}
+
+/* ---------- pausable scheduler ---------- */
+let gNow=0,lastT=performance.now(),timers=[],paused=false,playing=false;
+function later(fn,ms){timers.push({at:gNow+ms,fn})}
+
+/* ---------- game state ---------- */
+const decks={};
+function draw1(pid){let d=decks[pid];if(!d||!d.length){d=decks[pid]=QS[pid].slice();for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}}return d.pop()}
+let G;let onState=function(){};
+function newState(){return{qi:0,stage:0,alt:0,pts:[{x:0,a:0,c:null}],stats:{c:[0,0],o:[0,0],d:[0,0]},round:[],snap:null,crashed:false,crashT:0,phase:'idle',q:null,answered:false,clock:null}}
+G=newState();
+const player=()=>P[G.qi%3];
+
+/* ---------- header ---------- */
+let shownAlt=0;
+function setAltText(v){$('altn').textContent=Math.round(v)}
+function renderHeader(){
+ const s=ST[Math.min(G.stage,3)];$('stg').textContent=`Stage ${Math.min(G.stage,3)+1} · target ${s.t} m`;
+ const base=G.qi-G.qi%3;
+ $('tracker').innerHTML=playing?P.map((p,i)=>{const r=G.round[i];const cls=r===true?'ok':r===false?'no':(base+i===G.qi&&G.phase!=='stage')?'now':'';return `<span class="av ${cls}" style="--c:${p.c};background-image:url(${PH[p.id]})" title="${p.name}"></span>`}).join(''):'';
+}
+function setBtn(){$('bMusic').classList.toggle('off',!musicOn);$('bVoice').classList.toggle('off',!voiceOn);$('bPause').innerHTML=paused?'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>'}
+setBtn();
+
+/* ---------- screens ---------- */
+function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.toggle('on',s.id===id)}
+function showTurn(){
+ G.phase='turn';G.q=null;const p=player();
+ if(G.qi%3===0)G.round=[];
+ setAv($('tAv'),p);$('tName').textContent=`${p.name}'s turn`;$('tName').style.color=p.c;
+ $('tSub').textContent=`Question ${G.qi+1} of 24`;
+ $('tStage').textContent=G.qi%6===0?`Stage ${G.stage+1}: ${ST[G.stage].name} · reach ${ST[G.stage].t} m`:ST[G.stage].name;
+ $('ready').style.background=p.c;
+ show('turn');renderHeader();onState();
+ G.next=draw1(p.id);prefetch(['q_'+G.next.id,'a_'+G.next.id]);
+ say('turn_'+p.id);
+ setTimeout(()=>$('ready').focus({preventScroll:true}),50);
+}
+function ready(){
+ if(G.phase!=='turn'||paused)return;sfx('blip');
+ const p=player(),q=G.q=G.next;G.phase='question';G.answered=false;
+ G.clock={total:p.t*1000,left:p.t*1000,run:false,lastSec:99};
+ setAv($('qAv'),p);$('qName').textContent=p.name;$('qName').style.setProperty('--c',p.c);
+ $('qNum').textContent=`Question ${G.qi+1} of 24 · ${ST[G.stage].name}`;
+ $('qtext').textContent=q.q;
+ const o=$('opts');o.className=q.o.length===3?'three':'';
+ o.innerHTML=q.o.map((t,i)=>`<button class="op" data-i="${i}"><u>${i+1}</u></button>`).join('');
+ o.querySelectorAll('.op').forEach((b,i)=>b.append(q.o[i]));
+ $('fb').className='';ring();show('quiz');renderHeader();onState();
+ readQuestion();
+}
+function readQuestion(){say('q_'+G.q.id,()=>{if(G.phase==='question'&&!G.answered)startClock()})}
+function startClock(){if(G.clock&&!G.clock.run){G.clock.run=true;ring()}}
+function ring(){
+ const c=G.clock,r=$('ring');if(!c)return;
+ const f=c.left/c.total;$('ringFg').style.strokeDashoffset=(263.9*(1-f)).toFixed(1);
+ const secs=Math.ceil(c.left/1000);
+ r.classList.toggle('wait',!c.run&&!G.answered);r.classList.toggle('red',c.run&&secs<=5);
+ $('ringN').textContent=!c.run&&!G.answered?'Listen':String(Math.max(0,secs));
+}
+function answer(i){
+ if(G.phase!=='question'||G.answered||paused)return;
+ G.answered=true;G.pick=i;stopVoice();const c=G.clock;c.run=false;
+ const p=player(),q=G.q,ok=i===q.a;
+ const btns=[...$('opts').children];
+ btns.forEach((b,j)=>{b.classList.add(j===q.a?'right':j===i?'wrong':'dim')});
+ const st=G.stats[p.id];st[1]++;
+ let gain;
+ if(ok){st[0]++;gain=60+Math.round(60*c.left/c.total);sfx('right')}else{gain=-Math.min(20,G.alt);sfx('wrong')}
+ G.round[G.qi%3]=ok;
+ const fb=$('fb');fb.textContent=ok?`+${gain} m`:(i<0?"Time's up!":`${gain} m`);fb.style.color=ok?'var(--gold)':'var(--bad)';
+ fb.className='';void fb.offsetWidth;fb.className='show';
+ const from=G.alt;G.alt+=gain;G.pts.push({x:G.qi+1,a:G.alt,c:p.c});animTo(G.qi,from,G.qi+1,G.alt);
+ renderHeader();ring();onState();
+ const lines=ok?['good_'+(Math.random()*6|0)]:[i<0?'time':'bad','a_'+q.id];
+ later(()=>say(lines,()=>later(afterAnswer,500)),350);
+}
+function afterAnswer(){
+ if(G.qi%3===2&&G.round.length===3&&G.round.every(Boolean)){
+  const from=G.alt;G.alt+=50;G.pts[G.pts.length-1].a=G.alt;animTo(G.qi+1,from,G.qi+1,G.alt);
+  sfx('boost');const b=$('boost');b.className='';void b.offsetWidth;b.className='show';
+  say('boost',()=>later(next,400));
+ }else next();
+}
+function next(){
+ G.qi++;
+ if(G.qi%6===0)stageEnd();else showTurn();
+}
+function stageEnd(){
+ const s=G.stage,t=ST[s].t;G.phase='stage';renderHeader();
+ const el=$('stage');
+ if(G.alt>=t){
+  if(s===3){finish();return}
+  sfx('clear');
+  el.innerHTML=`<h2 class="big" style="color:var(--ok)">Stage cleared!</h2><div class="msg">You reached <b>${G.alt} m</b>. Next up: <b>${ST[s+1].name}</b>. Reach <b style="color:var(--gold)">${ST[s+1].t} m</b>.</div><div class="row"><button class="btn" id="nx">Next stage</button></div>`;
+  show('stage');$('nx').onclick=()=>{sfx('blip');G.stage++;startStage()};onState();
+  say('clear_'+(s+1));
+ }else{
+  G.crashed=true;G.crashT=performance.now();sfx('crash');kick();
+  el.innerHTML=`<h2 class="big" style="color:var(--bad)">Out of fuel!</h2><div class="msg">You reached <b>${G.alt} m</b> but needed <b>${t} m</b>.</div><div class="row"><button class="btn" id="retry">Try this stage again</button><button class="btn alt2" id="over">Start over</button></div>`;
+  show('stage');$('retry').onclick=retry;$('over').onclick=()=>{sfx('blip');newGame()};onState();
+  say('fuel_'+(s+1));
+ }
+}
+function startStage(){
+ G.snap={alt:G.alt,n:G.pts.length,stats:JSON.parse(JSON.stringify(G.stats))};
+ G.qi=G.stage*6;G.crashed=false;renderHeader();kick();showTurn();
+}
+function retry(){
+ sfx('blip');const sn=G.snap;const from=G.alt,fx=G.qi;
+ G.alt=sn.alt;G.pts.length=sn.n;G.stats=JSON.parse(JSON.stringify(sn.stats));
+ animTo(fx,from,G.pts[G.pts.length-1].x,G.alt);
+ startStage();
+}
+function newGame(){
+ stopVoice();const old=G;G=newState();timers=[];playing=true;
+ animTo(old.pts[old.pts.length-1].x,old.alt,0,0);
+ $('final').classList.remove('on');startStage();musicStart();
+}
+function finish(){
+ G.phase='final';sfx('win');renderHeader();
+ $('finAlt').textContent=`The rocket reached ${G.alt} m!`;
+ $('scores').innerHTML=P.map(p=>{const [r,a]=G.stats[p.id];return `<div class="sc" style="--c:${p.c}">${avHTML(p)}<span class="nm">${p.name}</span><span class="bar"><i data-w="${a?r/a*100:0}"></i></span><span class="n">${r} / ${a} right</span></div>`}).join('');
+ $('final').classList.add('on');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#scores i').forEach(i=>i.style.width=i.dataset.w+'%')));
+ confetti();say('win');onState();
+}
+
+/* ---------- controls ---------- */
+function setPause(on){
+ if(!playing||G.phase==='final')return;
+ paused=on;setBtn();$('pause').classList.toggle('on',on);onState();
+ if(on){
+  const reading=G.phase==='question'&&!G.answered&&!G.clock.run;
+  G.reread=reading;G.pend=reading?null:curCb;stopVoice();musicStop();
+ }else{
+  musicStart();
+  if(G.reread&&G.phase==='question'&&!G.answered){G.reread=false;readQuestion()}
+  else if(G.pend){const f=G.pend;G.pend=null;later(f,300)}
+ }
+}
+$('bPause').onclick=()=>setPause(!paused);
+$('resume').onclick=()=>setPause(false);
+$('bMusic').onclick=()=>{initAudio();musicOn=!musicOn;store.set('music',musicOn);setBtn();musicOn?musicStart():musicStop()};
+$('bVoice').onclick=()=>{voiceOn=!voiceOn;store.set('voice',voiceOn);setBtn();
+ if(!voiceOn&&!paused){const f=curCb;stopVoice();if(f)later(f,250)}};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3000)}
+$('bFull').onclick=()=>{
+ const d=document,el=d.documentElement;
+ try{
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+  const f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(!f)throw 0;const r=f.call(el);if(r&&r.catch)r.catch(()=>toast("Full screen isn't available here. Hide the browser bars instead."));
+ }catch(e){toast("Full screen isn't available here. Hide the browser bars instead.")}
+};
+$('ready').onclick=ready;
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(b)answer(+b.dataset.i)});
+$('launch').onclick=()=>{
+ initAudio();sfx('blip');$('start').classList.remove('on');
+ try{if(window.speechSynthesis&&!Object.keys(CLIPS).length){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+ newGame();
+};
+$('again').onclick=()=>{sfx('blip');newGame()};
+addEventListener('keydown',e=>{
+ if(e.key>='1'&&e.key<='4'){const i=+e.key-1;if(G.q&&i<G.q.o.length)answer(i)}
+ else if((e.key==='Enter'||e.key===' ')&&G.phase==='turn'&&document.activeElement!==$('ready')){e.preventDefault();ready()}
+ else if(e.key==='p'||e.key==='P')setPause(!paused);
+});
+
+/* ---------- graph ---------- */
+const svg=$('g');
+let anim=null;
+const ease=t=>1-(1-t)**3;
+function animTo(x0,a0,x1,a1){anim={x0,a0,x1,a1,t0:performance.now(),d:RM?1:700};kick()}
+function tip(now){
+ const last=G.pts[G.pts.length-1];
+ if(!anim)return{x:last.x,a:last.a,e:1};
+ const e=ease(Math.min(1,(now-anim.t0)/anim.d));
+ return{x:anim.x0+(anim.x1-anim.x0)*e,a:anim.a0+(anim.a1-anim.a0)*e,e};
+}
+let rnd=7;const R=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+const STARS=Array.from({length:110},()=>({x:R(),y:R()**1.6,r:.4+R()*1.2,o:.3+R()*.7,tw:R()<.25}));
+let lastAng=30,dirty=true;
+function kick(){dirty=true}
+function drawGraph(now){
+ const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const m=Math.min(W,H),f=Math.max(10,Math.min(26,m*.045));
+ const L=f*3,Rr=f*.8,T=f*.8,B=f*3;
+ const tp=tip(now);
+ const peak=Math.max(tp.a,...G.pts.map(p=>p.a));
+ const ymax=Math.max(2100,Math.ceil((peak+300)/500)*500);
+ const pw=W-L-Rr,ph=H-T-B,X=i=>L+i/24*pw,Y=v=>T+(1-v/ymax)*ph;
+ let s=`<defs><linearGradient id="skyg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#22357f"/><stop offset=".45" stop-color="#0e1650"/><stop offset="1" stop-color="#03051a"/></linearGradient>
+ <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f" stop-opacity=".45"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></linearGradient>
+ <radialGradient id="mglow"><stop offset=".55" stop-color="#fff6c8" stop-opacity=".35"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs>
+ <rect width="${W}" height="${H}" fill="url(#skyg)"/>`;
+ s+=STARS.map(st=>`<circle cx="${(st.x*W).toFixed(1)}" cy="${(st.y*(H-B)).toFixed(1)}" r="${(st.r*m/400+.3).toFixed(2)}" fill="#fff" opacity="${st.o.toFixed(2)}"${st.tw?' class="tw"':''}/>`).join('');
+ // clouds
+ const cy=Y(160);[[.12,.9],[.3,1.2],[.55,.8],[.8,1.1]].forEach(([cx,k])=>{const x=L+cx*pw,r=f*1.3*k;s+=`<g fill="#fff" opacity=".13"><ellipse cx="${x}" cy="${cy}" rx="${r*2}" ry="${r*.7}"/><ellipse cx="${x-r*.6}" cy="${cy-r*.4}" rx="${r}" ry="${r*.7}"/><ellipse cx="${x+r*.5}" cy="${cy-r*.5}" rx="${r*1.1}" ry="${r*.8}"/></g>`});
+ // current band
+ const cs=Math.min(G.stage,3);
+ if(G.phase!=='final')s+=`<rect x="${X(cs*6)}" y="${T}" width="${X(6)-X(0)}" height="${ph}" fill="#fff" opacity=".07" rx="${f*.4}"/>`;
+ // grid
+ for(let v=0;v<=ymax;v+=500)s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v?'.14':'.4'}"/><text x="${L-f*.4}" y="${Y(v)+f*.35}" fill="#c8cff5" font-size="${f}" text-anchor="end" font-family="Nunito,sans-serif" font-weight="700">${v}</text>`;
+ s+=`<text x="${f*.3}" y="${T+f*.3}" fill="#c8cff5" font-size="${f*.85}" font-family="Nunito,sans-serif" font-weight="700">m</text>`;
+ // moon
+ const yt=Y(1700),mr=Math.max(f*.9,Math.min(pw*.075,(yt-T)*.42,ph*.1)),mx=W-Rr-mr*1.25,my=Math.max(T+mr,yt-mr*1.35);
+ s+=`<circle cx="${mx}" cy="${my}" r="${mr*1.7}" fill="url(#mglow)"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="#ece6d3"/>`+[[-.35,-.3,.22],[.3,.25,.27],[.35,-.35,.14],[-.3,.35,.12],[0,.0,.1]].map(([a,b,r])=>`<circle cx="${mx+a*mr}" cy="${my+b*mr}" r="${r*mr}" fill="#cfc7ad"/>`).join('');
+ // targets
+ ST.forEach((st,i)=>{
+  let col='#7b82a8';
+  if(G.phase==='final'||i<G.stage||(i===G.stage&&G.phase==='stage'&&!G.crashed&&G.alt>=st.t))col='#3ddc84';
+  else if(i===G.stage)col=G.alt>=st.t?'#ffd23f':'#ffffff';
+  const y=Y(st.t),x1=X(i*6+6);
+  s+=`<line x1="${X(i*6)}" x2="${x1}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="${f*.16}" stroke-dasharray="${f*.5} ${f*.4}"/>`;
+  s+=`<line x1="${x1}" x2="${x1}" y1="${y}" y2="${y-f*1.7}" stroke="${col}" stroke-width="${f*.12}"/><path d="M${x1} ${y-f*1.7}l${-f*1.1} ${f*.35} ${f*1.1} ${f*.35}z" fill="${col}"/>`;
+  s+=`<text x="${X(i*6+3)}" y="${H-B+f*2.5}" fill="${i===cs&&G.phase!=='final'?'#fff':'#9aa3d6'}" font-size="${f*.95}" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800">${X(6)-X(0)>f*9.5?st.name:st.short}</text>`;
+ });
+ for(let i=0;i<=24;i+=6)s+=`<text x="${X(i)}" y="${H-B+f*1.15}" fill="#7f89c2" font-size="${f*.8}" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700">${i}</text>`;
+ // path
+ const pts=G.pts.slice(0,-1).map(p=>[X(p.x),Y(p.a)]);pts.push([X(tp.x),Y(tp.a)]);
+ const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+ s+=`<path d="${line}L${pts[pts.length-1][0].toFixed(1)} ${Y(0)}L${pts[0][0]} ${Y(0)}Z" fill="url(#fill)"/>`;
+ s+=`<path d="${line}" fill="none" stroke="#ffd23f" stroke-width="${f*.24}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ G.pts.forEach((p,i)=>{if(!p.c)return;const last=i===G.pts.length-1;const x=last?X(tp.x):X(p.x),y=last?Y(tp.a):Y(p.a);s+=`<circle cx="${x}" cy="${y}" r="${f*.42}" fill="${p.c}" stroke="#0a0f2c" stroke-width="${f*.14}"/>`});
+ // rocket
+ const [tx,ty]=pts[pts.length-1];let ang=lastAng;
+ if(pts.length>1){const [px,py]=pts[pts.length-2];const dx=tx-px,dy=ty-py;if(Math.hypot(dx,dy)>2)ang=Math.atan2(dx,-dy)*180/Math.PI}
+ else ang=30;
+ lastAng=ang;
+ let rot=ang,flame=true;
+ if(G.crashed){rot=ang+180*ease(Math.min(1,(now-G.crashT)/(RM?1:900)));flame=false}
+ const sc=m*.12/40;
+ s+=`<g transform="translate(${tx} ${ty}) rotate(${rot.toFixed(1)}) scale(${sc.toFixed(3)}) translate(0 -6)">
+ ${flame?'<path class="flame" d="M-5.5 12Q0 34 5.5 12Z" fill="#ffd23f"/><path class="flame" d="M-2.6 12Q0 24 2.6 12Z" fill="#fff4b8"/>':'<circle cx="0" cy="18" r="5" fill="#9aa" opacity=".6"/><circle cx="5" cy="24" r="3.5" fill="#9aa" opacity=".4"/>'}
+ <path d="M-7 3-14 16-7 12.5ZM7 3 14 16 7 12.5Z" fill="#e63946" stroke="#9b1d28" stroke-width="1"/>
+ <path d="M0-21C8.5-13 9.5 0 7.5 12.5H-7.5C-9.5 0-8.5-13 0-21Z" fill="#fff" stroke="#c9d1e6" stroke-width="1.2"/>
+ <path d="M0-21C4.2-17 6.2-14 7-11.5H-7C-6.2-14-4.2-17 0-21Z" fill="#e63946"/>
+ <circle cy="-3" r="4.6" fill="#2ec4b6" stroke="#1b6f7a" stroke-width="1.8"/><circle cx="-1.4" cy="-4.4" r="1.3" fill="#fff" opacity=".8"/>
+ <path d="M-1.5 9h3v4.5h-3z" fill="#e63946"/></g>`;
+ svg.innerHTML=s;
+}
+new ResizeObserver(kick).observe(svg);
+
+/* ---------- main loop ---------- */
+function loop(now){
+ const dt=Math.min(100,now-lastT);lastT=now;
+ if(!paused){
+  gNow+=dt;
+  const due=timers.filter(t=>t.at<=gNow);if(due.length){timers=timers.filter(t=>t.at>gNow);due.forEach(t=>t.fn())}
+  const c=G.clock;
+  if(c&&c.run&&G.phase==='question'&&!G.answered){
+   c.left=Math.max(0,c.left-dt);const sec=Math.ceil(c.left/1000);
+   if(sec<c.lastSec){c.lastSec=sec;if(sec<=5&&sec>0)sfx('tick')}
+   ring();if(c.left<=0)answer(-1);
+  }
+ }
+ if(anim){const e=(now-anim.t0)/anim.d;setAltText(tip(now).a);if(e>=1){anim=null;setAltText(G.alt)}dirty=true}
+ if(G.crashed&&now-G.crashT<1000)dirty=true;
+ if(dirty){dirty=false;drawGraph(now)}
+ requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- confetti ---------- */
+function confetti(){
+ const cv=$('confetti'),c=cv.getContext('2d');if(RM)return;
+ const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio;
+ const cols=['#b15cff','#ff5fa2','#2ec4b6','#ff9f1c','#ffd23f','#3a86ff','#8338ec','#3ddc84'];
+ const ps=Array.from({length:180},()=>({x:Math.random()*W,y:-Math.random()*H*.6,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:(6+Math.random()*8)*devicePixelRatio,c:cols[Math.random()*cols.length|0]}));
+ const t0=performance.now();
+ (function fr(now){c.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy*devicePixelRatio;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});
+  if(now-t0<6000)requestAnimationFrame(fr);else c.clearRect(0,0,W,H)})(t0);
+}
+
+/* ---------- TV mode: room code, QR, phone buzzers, remote control ---------- */
+(function(){
+ var A='ABCDEFGHJKLMNPQRSTUVWXYZ',code=store.get('room','');
+ if(!/^[A-Z]{4}$/.test(code)){code='';for(var i=0;i<4;i++)code+=A[Math.random()*A.length|0];store.set('room',code)}
+ var base=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
+ var url=base+'play.html#'+code;
+ function qrSvg(u){try{var q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}}
+ $('qrBig').innerHTML=qrSvg(url);$('roomCode').textContent=code;$('roomUrl').textContent=base.replace(/^https?:\/\//,'')+'play.html';
+ var tr=document.createElement('div');tr.id='turnRoom';tr.innerHTML='<div class="qr">'+qrSvg(url)+'</div><div>Buzz in on your phone<br>Room <b>'+code+'</b></div>';$('turn').appendChild(tr);$('turn').style.position='relative';
+ $('launch').textContent='Launch!';
+ var li=document.querySelector('#start li');if(li)li.textContent='Take turns. Answer on a phone, or with the arrows and OK on the TV remote.';
+ document.querySelector('#start .tip').textContent='Press OK on the TV remote to launch. Phones join any time by scanning the code.';
+ var rt=RT(code,onMsg,function(ok){$('rtStat').textContent=ok?'Phones can join now.':'Connecting to phones…'});
+ function stage(){var b=[];document.querySelectorAll('#stage button').forEach(function(x){b.push({id:x.id,l:x.textContent})});return b}
+ function snapshot(){
+  var p=player(),s={code:code,alt:G.alt,ph:playing?G.phase:'start',paused:paused,qi:G.qi,n:G.qi+1};
+  if(playing&&G.phase!=='final'&&G.phase!=='stage'){s.p=p.id;s.name=p.name;s.c=p.c}
+  if(G.phase==='question'&&G.q){s.q=G.q.q;s.o=G.q.o;s.ans=G.answered;if(G.answered){s.a=G.q.a;s.pick=G.pick}}
+  if(G.phase==='stage'){s.btns=stage();s.title=(document.querySelector('#stage h2')||{}).textContent}
+  if(G.phase==='final')s.btns=[{id:'again',l:'Play again'}];
+  return s}
+ onState=function(){rt.send({t:'state',s:snapshot()})};
+ function onMsg(m){
+  if(m.t==='hello'){onState();return}
+  if(m.t==='pause'){if(playing)setPause(!paused);return}
+  if(paused)return;
+  if(m.t==='ready'&&G.phase==='turn'&&m.qi===G.qi)ready();
+  else if(m.t==='answer'&&G.phase==='question'&&m.qi===G.qi)answer(m.i);
+  else if(m.t==='btn'){var el=$(m.id);if(el&&el.offsetParent!==null)el.click()}
+ }
+ setInterval(onState,15000);
+ // remote control: arrow keys move focus between visible buttons; OK (Enter) presses
+ function vis(){return Array.prototype.filter.call(document.querySelectorAll('button'),function(b){if(b.offsetParent===null||b.disabled)return false;var ov=document.querySelector('.ov.on');return !ov||ov.contains(b)}).sort(function(a,b){return (a.closest('header')?1:0)-(b.closest('header')?1:0)})}
+ addEventListener('keydown',function(e){
+  var k=e.keyCode,d={37:[-1,0],38:[0,-1],39:[1,0],40:[0,1]}[k];
+  if(k===10009||k===27){if(playing)setPause(!paused);e.preventDefault();return}
+  if(!d)return;e.preventDefault();
+  var bs=vis();if(!bs.length)return;var cur=document.activeElement;
+  if(bs.indexOf(cur)<0){bs[0].focus();return}
+  var r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,best=null,bd=1e9;
+  bs.forEach(function(b){if(b===cur)return;var q=b.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,main=dx*d[0]+dy*d[1];if(main<=4)return;var side=Math.abs(dx*d[1])+Math.abs(dy*d[0]);var sc=main+side*2;if(sc<bd){bd=sc;best=b}});
+  if(best)best.focus();
+ },true);
+ // old engines: aspect-ratio fallback for round avatars
+ if(!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1'))){var fix=function(){document.querySelectorAll('.av').forEach(function(a){a.style.height=a.offsetWidth+'px'})};setInterval(fix,500);}
+ setTimeout(function(){$('launch').focus()},300);
+ onState();
+})();
+
+window.__rttm={get G(){return G},answer,ready,later,CLIPS,setPause,get paused(){return paused}};
+}
+</script>
+</body>
+</html>
